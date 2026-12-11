@@ -1,0 +1,78 @@
+import { useEffect } from 'react'
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { useCatalog } from './store/catalog'
+import { useProgress } from './store/progress'
+import { restoreLast } from './store/player'
+import { Icon } from './components/ui'
+import { MiniPlayer, NowPlaying } from './components/player'
+import { UpdateToast } from './components/UpdateToast'
+import Home from './pages/Home'
+import Browse from './pages/Browse'
+import SeriesPage from './pages/Series'
+import SpeakerPage from './pages/Speaker'
+import Library from './pages/Library'
+import Search from './pages/Search'
+import Settings from './pages/Settings'
+
+function ScrollTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
+function Tabs() {
+  const tabs = [['/', 'home', 'Home'], ['/browse', 'browse', 'Browse'], ['/library', 'library', 'Library'], ['/search', 'search', 'Search']]
+  return (
+    <nav className="tabs">
+      {tabs.map(([to, icon, label]) => (
+        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : '')}>
+          <Icon name={icon} size={22} /><span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+export default function App() {
+  const { status, data, load } = useCatalog()
+  const init = useProgress((s) => s.init)
+  const ready = useProgress((s) => s.ready)
+  useEffect(() => { init(); load() }, [init, load])
+  useEffect(() => { if (data && ready) restoreLast() }, [data, ready])
+
+  if (!data || !ready) {
+    return (
+      <div className="splash">
+        <h1 className="serif brand">Qalam <em>Cast</em></h1>
+        {status === 'error' ? (
+          <><p className="muted">Couldn’t load the class catalog. Check your connection.</p><button className="btn-primary" onClick={load}>Try again</button></>
+        ) : <div className="loader" aria-label="Loading" />}
+      </div>
+    )
+  }
+
+  return (
+    <BrowserRouter>
+      <ScrollTop />
+      <main className="app">
+        {status === 'offline' && <div className="offline-note">Offline: showing your saved catalog</div>}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/browse" element={<Browse />} />
+          <Route path="/series/:id" element={<SeriesPage />} />
+          <Route path="/speaker/:id" element={<SpeakerPage />} />
+          <Route path="/library" element={<Library />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      <div className="dock">
+        <MiniPlayer />
+        <Tabs />
+      </div>
+      <NowPlaying />
+      <UpdateToast />
+    </BrowserRouter>
+  )
+}

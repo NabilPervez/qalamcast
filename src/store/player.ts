@@ -1,0 +1,169 @@
+import { create } from 'zustand'
+import { useCatalog } from './catalog'
+import { useProgress, flushProgress } from './progress'
+import type { Episode } from '../../shared/types'
+
+const audio = typeof Audio !== 'undefined' ? new Audio() : (null as unknown as HTMLAudioElement)
+if (audio) audio.preload = 'metadata'
+
+interface PlayerState {
+  currentId: string | null
+  playing: boolean
+  buffering: boolean
+  pos: number
+  dur: number
+  rate: number
+  sleepAt: number | 'end' | null
+  sheetOpen: boolean
+  error: string | null
+  play: (id: string) => void
+  toggle: () => void
+  seek: (t: number) => void
+  skip: (delta: number) => void
+  next: () => void
+  prev: () => void
+  setRate: (r: number) => void
+  setSleep: (min: number | 'end' | null) => void
+  openSheet: (open: boolean) => void
+}
+
+const ep = (id: string | null): Episode | undefined => (id ? useCatalog.getState().data?.episodes.get(id) : undefined)
+function siblings(e: Episode) { return useCatalog.getState().data?.bySeries.get(e.seriesId) ?? [] }
+export function neighbor(id: string, dir: 1 | -1) {
+  const e = ep(id)
+  if (!e) return undefined
+  const list = siblings(e)
+  return list[list.findIndex((x) => x.id === id) + dir]
+}
+
+let lastSave = 0
+let lastPos = 0
+function saveNow() {
+  const { currentId } = usePlayer.getState()
+  if (currentId && audio.duration && isFinite(audio.duration)) useProgress.getState().save(currentId, audio.currentTime, audio.duration)
+}
+
+export const usePlayer = create<PlayerState>((set, get) => ({
+  currentId: null,
+  playing: false,
+  buffering: false,
+  pos: 0,
+  dur: 0,
+  rate: 1,
+  sleepAt: null,
+  sheetOpen: false,
+  error: null,
+  play: (id) => {
+    const e = ep(id)
+    if (!e) return
+    if (get().currentId === id && audio.src) { audio.play().catch(() => {}); return }
+    saveNow()
+    const { progress, settings } = useProgress.getState()
+    const p = progress[id]
+    const start = p && !p.done ? Math.max(0, p.pos - 5) : 0
+    const rate = settings.seriesSpeed[e.seriesId] ?? settings.speed
+    audio.src = e.audioUrl
+    audio.currentTime = 0
+    const onMeta = () => { if (start) audio.currentTime = start; audio.removeEventListener('loadedmetadata', onMeta) }
+    audio.addEventListener('loadedmetadata', onMeta)
+    audio.playbackRate = rate
+    audio.defaultPlaybackRate = rate
+    set({ currentId: id, pos: start, dur: e.durationSec || p?.dur || 0, rate, error: null, buffering: true })
+    localStorage.setItem('qc:last', id)
+    setMediaSession(e)
+    audio.play().catch((err) => set({ playing: false, buffering: false, error: err?.name === 'NotAllowedError' ? null : 'Could not play this episode.' }))
+  },
+  toggle: () => {
+    const { currentId } = get()
+    if (!currentId) return
+    if (!audio.src) return get().play(currentId)
+    if (audio.paused) audio.play().catch(() => {})
+    else audio.pause()
+  },
+  seek: (t) => { audio.currentTime = Math.max(0, Math.min(t, audio.duration || t)); set({ pos: audio.currentTime }) },
+  skip: (d) => get().seek(audio.currentTime + d),
+  next: () => { const id = get().currentId; const n = id && neighbor(id, 1); if (n) get().play(n.id) },
+  prev: () => {
+    const id = get().currentId
+    if (audio.currentTime > 10) return get().seek(0)
+    const p = id && neighbor(id, -1)
+    if (p) get().play(p.id)
+  },
+  setRate: (r) => {
+    audio.playbackRate = r
+    audio.defaultPlaybackRate = r
+    set({ rate: r })
+    const e = ep(get().currentId)
+    const s = useProgress.getState()
+    if (e) s.updateSettings({ seriesSpeed: { ...s.settings.seriesSpeed, [e.seriesId]: r } })
+  },
+  setSleep: (min) => set({ sleepAt: min === null || min === 'end' ? min : Date.now() + min * 60000 }),
+  openSheet: (open) => set({ sheetOpen: open }),
+}))
+
+function setMediaSession(e: Episode) {
+  if (!('mediaSession' in navigator)) return
+  const data = useCatalog.getState().data!
+  const series = data.series.get(e.seriesId)
+  const speaker = e.speakerIds.map((id) => data.speakers.get(id)?.name).filter(Boolean).join(', ')
+  const art = data.programs.get(e.programId)?.artwork
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: series ? `${e.title} · ${series.title}` : e.title,
+    artist: speaker || 'Qalam Cast',
+    album: data.programs.get(e.programId)?.title ?? 'Qalam Cast',
+    artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
+  })
+}
+
+if (audio) {
+  const s = () => usePlayer.getState()
+  const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+    ['play', () => audio.play()],
+    ['pause', () => audio.pause()],
+    ['seekbackward', (d) => s().skip(-(d.seekOffset ?? useProgress.getState().settings.skipBack))],
+    ['seekforward', (d) => s().skip(d.seekOffset ?? useProgress.getState().settings.skipFwd)],
+    ['seekto', (d) => d.seekTime != null && s().seek(d.seekTime)],
+    ['previoustrack', () => s().prev()],
+    ['nexttrack', () => s().next()],
+  ]
+  if ('mediaSession' in navigator) for (const [a, h] of handlers) { try { navigator.mediaSession.setActionHandler(a, h) } catch { /* unsupported */ } }
+
+  // iOS 17+: play through the silent switch.
+  try { (navigator as any).audioSession && ((navigator as any).audioSession.type = 'playback') } catch { /* noop */ }
+
+  audio.addEventListener('play', () => usePlayer.setState({ playing: true }))
+  audio.addEventListener('playing', () => usePlayer.setState({ buffering: false }))
+  audio.addEventListener('waiting', () => usePlayer.setState({ buffering: true }))
+  audio.addEventListener('pause', () => { usePlayer.setState({ playing: false }); saveNow(); flushProgress() })
+  audio.addEventListener('error', () => usePlayer.setState({ playing: false, buffering: false, error: 'Audio failed to load. Check your connection.' }))
+  audio.addEventListener('loadedmetadata', () => usePlayer.setState({ dur: audio.duration }))
+  audio.addEventListener('timeupdate', () => {
+    const st = s()
+    usePlayer.setState({ pos: audio.currentTime })
+    if (typeof st.sleepAt === 'number' && Date.now() >= st.sleepAt) { audio.pause(); usePlayer.setState({ sleepAt: null }) }
+    const now = Date.now()
+    if (now - lastSave > 5000) { lastSave = now; saveNow() }
+    if ('mediaSession' in navigator && audio.duration && isFinite(audio.duration) && now - lastPos > 3000) {
+      lastPos = now
+      try { navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: audio.playbackRate }) } catch { /* noop */ }
+    }
+  })
+  audio.addEventListener('seeked', saveNow)
+  audio.addEventListener('ended', () => {
+    saveNow()
+    const st = s()
+    if (st.sleepAt === 'end') { usePlayer.setState({ sleepAt: null }); return }
+    if (useProgress.getState().settings.autoplayNext) st.next()
+  })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { saveNow(); flushProgress() } })
+  window.addEventListener('pagehide', () => { saveNow(); flushProgress() })
+}
+
+/** Restore the last episode into the mini-player (paused) after catalog loads. */
+export function restoreLast() {
+  const id = localStorage.getItem('qc:last')
+  const e = ep(id)
+  if (!e || usePlayer.getState().currentId) return
+  const p = useProgress.getState().progress[e.id]
+  usePlayer.setState({ currentId: e.id, pos: p?.pos ?? 0, dur: p?.dur || e.durationSec })
+}

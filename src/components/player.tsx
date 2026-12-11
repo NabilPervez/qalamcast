@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useData } from '../store/catalog'
+import { usePlayer, neighbor } from '../store/player'
+import { useProgress } from '../store/progress'
+import { fmtDate, fmtDur, fmtTime, speakerNames } from '../lib'
+import { Cover, Icon, SkipIcon } from './ui'
+import type { Episode } from '../../shared/types'
+
+export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean }) {
+  const data = useData()!
+  const p = useProgress((s) => s.progress[e.id])
+  const newSince = useProgress((s) => s.newSince)
+  const { currentId, playing, play, toggle } = usePlayer()
+  const isCur = currentId === e.id
+  const isNew = !p && new Date(e.publishedAt).getTime() > newSince
+  const dur = p?.dur || e.durationSec
+  const pct = p && dur ? Math.min(1, p.pos / dur) : 0
+  const series = data.series.get(e.seriesId)
+  return (
+    <div className={`ep-row ${isCur ? 'current' : ''} ${p?.done ? 'done' : ''}`}>
+      <button className="ep-main" onClick={() => (isCur ? toggle() : play(e.id))}>
+        <span className="ep-num">{e.number ?? '•'}</span>
+        <span className="ep-body">
+          <span className="ep-title">{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
+          <span className="ep-meta muted small">
+            {fmtDate(e.publishedAt)}{dur ? ` · ${p && !p.done && p.pos > 30 ? `${fmtDur(dur - p.pos)} left` : fmtDur(dur)}` : ''}
+            {e.speakerIds.length > 1 || (showSeries && e.speakerIds.length) ? ` · ${speakerNames(data, e.speakerIds)}` : ''}
+          </span>
+          {pct > 0 && !p?.done && <span className="ep-bar"><span style={{ width: `${pct * 100}%` }} /></span>}
+        </span>
+        <span className={`ep-play ${isCur && playing ? 'on' : ''}`}>{p?.done && !isCur ? <Icon name="check" size={18} /> : <Icon name={isCur && playing ? 'pause' : 'play'} size={18} />}</span>
+      </button>
+    </div>
+  )
+}
+
+export function MiniPlayer() {
+  const data = useData()
+  const { currentId, playing, buffering, pos, dur, toggle, skip, openSheet } = usePlayer()
+  const skipFwd = useProgress((s) => s.settings.skipFwd)
+  const e = currentId ? data?.episodes.get(currentId) : undefined
+  if (!e || !data) return null
+  const series = data.series.get(e.seriesId)!
+  return (
+    <div className="mini" role="region" aria-label="Now playing">
+      <div className="mini-bar"><span style={{ width: `${dur ? (pos / dur) * 100 : 0}%` }} /></div>
+      <button className="mini-info" onClick={() => openSheet(true)}>
+        <Cover series={series} size="sm" />
+        <span className="mini-text"><span className="mini-title">{e.title}</span><span className="muted small">{series.title}</span></span>
+      </button>
+      <button className={`icon-btn play-btn sm ${buffering && playing ? 'buffering' : ''}`} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}><Icon name={playing ? 'pause' : 'play'} /></button>
+      <button className="icon-btn" onClick={() => skip(skipFwd)} aria-label={`Forward ${skipFwd} seconds`}><SkipIcon dir={1} secs={skipFwd} size={28} /></button>
+    </div>
+  )
+}
+
+const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
+const SLEEPS: (number | 'end')[] = [15, 30, 45, 60, 'end']
+
+export function NowPlaying() {
+  const data = useData()
+  const st = usePlayer()
+  const settings = useProgress((s) => s.settings)
+  const [scrub, setScrub] = useState<number | null>(null)
+  const [panel, setPanel] = useState<'speed' | 'sleep' | null>(null)
+  const [, tick] = useState(0)
+  useEffect(() => { if (typeof st.sleepAt !== 'number') return; const t = setInterval(() => tick((x) => x + 1), 15000); return () => clearInterval(t) }, [st.sleepAt])
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && st.openSheet(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [st])
+  const e = st.currentId ? data?.episodes.get(st.currentId) : undefined
+  if (!e || !data || !st.sheetOpen) return null
+  const series = data.series.get(e.seriesId)!
+  const program = data.programs.get(e.programId)
+  const nxt = neighbor(e.id, 1)
+  const pos = scrub ?? st.pos
+  const sleepLabel = st.sleepAt === 'end' ? 'End of class' : typeof st.sleepAt === 'number' ? `${Math.max(1, Math.round((st.sleepAt - Date.now()) / 60000))}m` : 'Sleep'
+  return (
+    <div className="sheet" role="dialog" aria-label="Now playing">
+      <div className="sheet-bg" style={{ '--h': series.hue } as React.CSSProperties} />
+      <header className="page-header">
+        <button className="icon-btn" onClick={() => st.openSheet(false)} aria-label="Close"><Icon name="down" /></button>
+        <div className="eyebrow">Now playing</div>
+        <span />
+      </header>
+      <div className="sheet-body">
+        <Cover series={series} size="lg" />
+        <div className="np-titles">
+          <Link to={`/series/${encodeURIComponent(series.id)}`} onClick={() => st.openSheet(false)} className="eyebrow link">{program?.title} · {series.title}</Link>
+          <h2 className="serif np-title">{e.title}</h2>
+          <div className="muted">{speakerNames(data, e.speakerIds)}</div>
+        </div>
+        <div className="scrub">
+          <input type="range" min={0} max={st.dur || 1} step={1} value={pos} aria-label="Seek"
+            style={{ '--pct': `${st.dur ? (pos / st.dur) * 100 : 0}%` } as React.CSSProperties}
+            onChange={(ev) => setScrub(Number(ev.target.value))}
+            onPointerUp={() => { if (scrub != null) { st.seek(scrub); setScrub(null) } }}
+            onKeyUp={() => { if (scrub != null) { st.seek(scrub); setScrub(null) } }} />
+          <div className="scrub-times muted small"><span>{fmtTime(pos)}</span><span>-{fmtTime((st.dur || 0) - pos)}</span></div>
+        </div>
+        <div className="controls">
+          <button className="icon-btn" onClick={st.prev} aria-label="Previous class"><Icon name="prev" size={26} /></button>
+          <button className="icon-btn" onClick={() => st.skip(-settings.skipBack)} aria-label={`Back ${settings.skipBack} seconds`}><SkipIcon dir={-1} secs={settings.skipBack} size={38} /></button>
+          <button className={`icon-btn play-btn lg ${st.buffering && st.playing ? 'buffering' : ''}`} onClick={st.toggle} aria-label={st.playing ? 'Pause' : 'Play'}><Icon name={st.playing ? 'pause' : 'play'} size={34} /></button>
+          <button className="icon-btn" onClick={() => st.skip(settings.skipFwd)} aria-label={`Forward ${settings.skipFwd} seconds`}><SkipIcon dir={1} secs={settings.skipFwd} size={38} /></button>
+          <button className="icon-btn" onClick={st.next} disabled={!nxt} aria-label="Next class"><Icon name="next" size={26} /></button>
+        </div>
+        {st.error && <div className="error-note">{st.error}</div>}
+        <div className="pill-row">
+          <button className={`pill ${panel === 'speed' ? 'active' : ''}`} onClick={() => setPanel(panel === 'speed' ? null : 'speed')}>{st.rate}×</button>
+          <button className={`pill ${panel === 'sleep' || st.sleepAt ? 'active' : ''}`} onClick={() => setPanel(panel === 'sleep' ? null : 'sleep')}><Icon name="moon" size={14} /> {sleepLabel}</button>
+          {e.link && <a className="pill" href={e.link} target="_blank" rel="noreferrer">Source ↗</a>}
+        </div>
+        {panel === 'speed' && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(null) }}>{r}×</button>)}</div>}
+        {panel === 'sleep' && (
+          <div className="pill-row choices">
+            {SLEEPS.map((m) => <button key={m} className="pill" onClick={() => { st.setSleep(m); setPanel(null) }}>{m === 'end' ? 'End of class' : `${m} min`}</button>)}
+            {st.sleepAt && <button className="pill" onClick={() => { st.setSleep(null); setPanel(null) }}>Off</button>}
+          </div>
+        )}
+        {nxt && (
+          <div className="up-next">
+            <div className="eyebrow">Up next</div>
+            <EpisodeRow e={nxt} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

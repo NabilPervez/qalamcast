@@ -1,0 +1,68 @@
+import { useRef, useState } from 'react'
+import { useCatalog } from '../store/catalog'
+import { useProgress } from '../store/progress'
+import { PageHeader, SerifTitle } from '../components/ui'
+import { SUPPORT } from '../lib'
+
+export default function Settings() {
+  const { settings, updateSettings, progress, importAll } = useProgress()
+  const { catalog } = useCatalog((s) => s.data!)
+  const source = useCatalog((s) => s.source)
+  const file = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState('')
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify({ app: 'qalam-cast', exportedAt: new Date().toISOString(), progress, settings }, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `qalam-cast-progress-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+  const importData = async (f: File) => {
+    try {
+      const json = JSON.parse(await f.text())
+      if (json.app !== 'qalam-cast') throw new Error()
+      importAll(json)
+      setMsg(`Imported ${Object.keys(json.progress ?? {}).length} episodes of progress.`)
+    } catch { setMsg('That file is not a Qalam Cast backup.') }
+  }
+
+  return (
+    <div className="page">
+      <PageHeader back />
+      <SerifTitle text="Settings" as="h1" className="brand" />
+      <div className="settings">
+        <label className="setting"><span>Skip back</span>
+          <select value={settings.skipBack} onChange={(e) => updateSettings({ skipBack: Number(e.target.value) })}>{[5, 10, 15, 30].map((n) => <option key={n} value={n}>{n}s</option>)}</select>
+        </label>
+        <label className="setting"><span>Skip forward</span>
+          <select value={settings.skipFwd} onChange={(e) => updateSettings({ skipFwd: Number(e.target.value) })}>{[10, 15, 30, 45, 60].map((n) => <option key={n} value={n}>{n}s</option>)}</select>
+        </label>
+        <label className="setting"><span>Default speed</span>
+          <select value={settings.speed} onChange={(e) => updateSettings({ speed: Number(e.target.value) })}>{[0.75, 1, 1.25, 1.5, 1.75, 2].map((n) => <option key={n} value={n}>{n}×</option>)}</select>
+        </label>
+        <label className="setting"><span>Autoplay next class</span>
+          <input type="checkbox" checked={settings.autoplayNext} onChange={(e) => updateSettings({ autoplayNext: e.target.checked })} />
+        </label>
+      </div>
+
+      <h3 className="eyebrow settings-h">Backup</h3>
+      <div className="settings">
+        <button className="setting" onClick={exportData}><span>Export progress</span><span className="muted small">{Object.keys(progress).length} episodes</span></button>
+        <button className="setting" onClick={() => file.current?.click()}><span>Import progress</span><span className="muted small">.json</span></button>
+        <input ref={file} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
+      </div>
+      {msg && <p className="muted small">{msg}</p>}
+
+      <h3 className="eyebrow settings-h">About</h3>
+      <div className="about muted small">
+        <p>Qalam Cast is a personal listening app for classes from <b>Roots Community</b> and <b>Qalam Institute</b>. All audio streams directly from their official podcast feeds. Nothing is re-hosted.</p>
+        <p><a href={SUPPORT.roots} target="_blank" rel="noreferrer">Support Roots ↗</a> · <a href={SUPPORT.qalam} target="_blank" rel="noreferrer">Support Qalam ↗</a></p>
+        <p>Catalog: {catalog.episodes.length} classes in {catalog.series.length} series · updated {new Date(catalog.generatedAt).toLocaleString()} · source: {source}</p>
+        {catalog.errors.length > 0 && <p>Feed issues: {catalog.errors.join('; ')}</p>}
+        <p>v{__APP_VERSION__}</p>
+      </div>
+    </div>
+  )
+}

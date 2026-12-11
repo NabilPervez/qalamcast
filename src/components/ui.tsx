@@ -1,0 +1,126 @@
+import { Link } from 'react-router-dom'
+import type { CSSProperties, ReactNode } from 'react'
+import type { Series, Speaker } from '../../shared/types'
+import { useData } from '../store/catalog'
+import { useProgress } from '../store/progress'
+import { CHANNEL_LABEL, initials, seriesProgress, shortName } from '../lib'
+
+const P = (d: string) => <path d={d} />
+const ICONS: Record<string, ReactNode> = {
+  play: P('M8 5.5v13l11-6.5z'),
+  pause: <><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></>,
+  home: P('M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z'),
+  browse: <><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>,
+  library: P('M5 4h3v16H5zM10.5 4h3v16h-3zM16 5l3-.8 3.6 15-3 .8z'),
+  search: <><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
+  settings: <><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
+  back: <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
+  down: <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />,
+  next: P('M6 5.5v13l9-6.5zM16 5h2.5v14H16z'),
+  prev: P('M18 5.5v13l-9-6.5zM8 5H5.5v14H8z'),
+  moon: P('M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'),
+  sort: <path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
+  more: <><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></>,
+}
+
+export function Icon({ name, size = 22 }: { name: string; size?: number }) {
+  return <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>{ICONS[name]}</svg>
+}
+
+export function SkipIcon({ dir, secs, size = 30 }: { dir: -1 | 1; secs: number; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      <path d={dir < 0 ? 'M16 5a11 11 0 1 1-10.4 7.4' : 'M16 5a11 11 0 1 0 10.4 7.4'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d={dir < 0 ? 'M16 1.5v7l-5-3.5z' : 'M16 1.5v7l5-3.5z'} fill="currentColor" />
+      <text x="16" y="20.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" fontFamily="Inter, sans-serif">{secs}</text>
+    </svg>
+  )
+}
+
+export function Ring({ value, size = 44, stroke = 4, label }: { value: number; size?: number; stroke?: number; label?: ReactNode }) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r
+  return (
+    <div className="ring" style={{ width: size, height: size }}>
+      <svg width={size} height={size}>
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--ring-track)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--ember)" strokeWidth={stroke} fill="none" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, value))} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      </svg>
+      {label !== undefined && <span>{label}</span>}
+    </div>
+  )
+}
+
+/** Serif title with the last word set in italic, like the Roots flyers. */
+export function SerifTitle({ text, as: Tag = 'h2', className }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
+  const words = text.split(' ')
+  if (words.length < 2) return <Tag className={`serif ${className ?? ''}`}><em>{text}</em></Tag>
+  const last = words.pop()
+  return <Tag className={`serif ${className ?? ''}`}>{words.join(' ')} <em>{last}</em></Tag>
+}
+
+export function coverStyle(hue: number): CSSProperties {
+  return { '--h': hue } as CSSProperties
+}
+
+export function Cover({ series, size = 'md', eyebrow = true }: { series: Series; size?: 'sm' | 'md' | 'lg'; eyebrow?: boolean }) {
+  const data = useData()!
+  const program = data.programs.get(series.programId)
+  const spk = series.speakerIds.map((id) => data.speakers.get(id)).filter(Boolean) as Speaker[]
+  return (
+    <div className={`cover cover-${size}`} style={coverStyle(series.hue)}>
+      <div className="cover-sun" />
+      {eyebrow && size !== 'sm' && <div className="eyebrow">{program?.title ?? ''}</div>}
+      {size !== 'sm' && <SerifTitle text={series.title} as="h3" className="cover-title" />}
+      {size === 'lg' && spk[0] && (
+        <div className="cover-spk"><Avatar name={spk[0].name} size={26} /><span>{shortName(spk[0].name)}{spk.length > 1 ? ` +${spk.length - 1}` : ''}</span></div>
+      )}
+      {size !== 'sm' && <div className="cover-foot"><b>{CHANNEL_LABEL[series.channel]}</b> / {program?.title}</div>}
+    </div>
+  )
+}
+
+export function Avatar({ name, size = 40, hue }: { name: string; size?: number; hue?: number }) {
+  const h = hue ?? [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
+  return <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38, ...coverStyle(h) }}>{initials(name)}</span>
+}
+
+export function SeriesCard({ series, wide }: { series: Series; wide?: boolean }) {
+  const data = useData()!
+  const progress = useProgress((s) => s.progress)
+  const sp = seriesProgress(data, progress, series.id)
+  return (
+    <Link to={`/series/${encodeURIComponent(series.id)}`} className={`series-card ${wide ? 'wide' : ''}`}>
+      <Cover series={series} />
+      <div className="series-card-meta">
+        <div>
+          <div className="series-card-title">{series.title}</div>
+          <div className="muted small">{sp.done}/{sp.total} classes{series.status === 'ongoing' ? ' · Ongoing' : ''}</div>
+        </div>
+        {sp.started && <Ring value={sp.total ? sp.done / sp.total : 0} size={30} stroke={3} />}
+      </div>
+    </Link>
+  )
+}
+
+export function PageHeader({ title, back, right }: { title?: string; back?: boolean; right?: ReactNode }) {
+  return (
+    <header className="page-header">
+      {back ? <button className="icon-btn" onClick={() => history.back()} aria-label="Back"><Icon name="back" /></button> : <span />}
+      {title && <div className="page-header-title">{title}</div>}
+      {right ?? <span />}
+    </header>
+  )
+}
+
+export function Section({ title, eyebrow, children, action }: { title: string; eyebrow?: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <section className="section">
+      <div className="section-head">
+        <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<SerifTitle text={title} /></div>
+        {action}
+      </div>
+      {children}
+    </section>
+  )
+}
