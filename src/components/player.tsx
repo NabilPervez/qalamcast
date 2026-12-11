@@ -22,8 +22,9 @@ export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean
       <button className="ep-main" onClick={() => (isCur ? toggle() : play(e.id))}>
         <span className="ep-num">{e.number ?? '•'}</span>
         <span className="ep-body">
-          <span className="ep-title">{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
+          <span className="ep-title">{e.live?.state === 'live' && <b className="live-pill">LIVE</b>}{e.live?.state === 'upcoming' && <b className="live-pill soon">SOON</b>}{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
           <span className="ep-meta muted small">
+            {e.kind === 'video' ? <span className="badge" title="Video only"><Icon name="video" size={12} /></span> : e.kind === 'both' ? <span className="badge soft" title="Audio + video"><Icon name="video" size={12} /></span> : null}
             {fmtDate(e.publishedAt)}{dur ? ` · ${p && !p.done && p.pos > 30 ? `${fmtDur(dur - p.pos)} left` : fmtDur(dur)}` : ''}
             {e.speakerIds.length > 1 || (showSeries && e.speakerIds.length) ? ` · ${speakerNames(data, e.speakerIds)}` : ''}
           </span>
@@ -37,11 +38,24 @@ export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean
 
 export function MiniPlayer() {
   const data = useData()
-  const { currentId, playing, buffering, pos, dur, toggle, skip, openSheet } = usePlayer()
+  const { currentId, playing, buffering, pos, dur, toggle, skip, openSheet, mode, videoOpen, openVideo } = usePlayer()
   const skipFwd = useProgress((s) => s.settings.skipFwd)
   const e = currentId ? data?.episodes.get(currentId) : undefined
   if (!e || !data) return null
   const series = data.series.get(e.seriesId)!
+  if (mode === 'video') {
+    if (videoOpen) return null
+    return (
+      <div className="mini" role="region" aria-label="Video paused">
+        <div className="mini-bar"><span style={{ width: `${dur ? (pos / dur) * 100 : 0}%` }} /></div>
+        <button className="mini-info" onClick={() => openVideo(true)}>
+          {e.video?.thumb ? <img className="mini-thumb" src={e.video.thumb} alt="" onError={(ev) => ev.currentTarget.setAttribute('data-broken', '')} /> : <Cover series={series} size="sm" />}
+          <span className="mini-text"><span className="mini-title">{e.title}</span><span className="muted small">Video · keep app open while watching</span></span>
+        </button>
+        <button className="icon-btn play-btn sm" onClick={() => openVideo(true)} aria-label="Resume video"><Icon name="play" /></button>
+      </div>
+    )
+  }
   return (
     <div className="mini" role="region" aria-label="Now playing">
       <div className="mini-bar"><span style={{ width: `${dur ? (pos / dur) * 100 : 0}%` }} /></div>
@@ -72,7 +86,7 @@ export function NowPlaying() {
     return () => window.removeEventListener('keydown', onKey)
   }, [st])
   const e = st.currentId ? data?.episodes.get(st.currentId) : undefined
-  if (!e || !data || !st.sheetOpen) return null
+  if (!e || !data || !st.sheetOpen || st.mode === 'video') return null
   const series = data.series.get(e.seriesId)!
   const program = data.programs.get(e.programId)
   const nxt = neighbor(e.id, 1)
@@ -112,6 +126,7 @@ export function NowPlaying() {
         <div className="pill-row">
           <button className={`pill ${panel === 'speed' ? 'active' : ''}`} onClick={() => setPanel(panel === 'speed' ? null : 'speed')}>{st.rate}×</button>
           <button className={`pill ${panel === 'sleep' || st.sleepAt ? 'active' : ''}`} onClick={() => setPanel(panel === 'sleep' ? null : 'sleep')}><Icon name="moon" size={14} /> {sleepLabel}</button>
+          {e.video && <button className="pill active" onClick={st.watch}><Icon name="video" size={14} /> Watch</button>}
           {e.link && <a className="pill" href={e.link} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
         {panel === 'speed' && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(null) }}>{r}×</button>)}</div>}

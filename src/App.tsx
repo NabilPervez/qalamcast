@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useCatalog } from './store/catalog'
 import { useProgress } from './store/progress'
-import { restoreLast } from './store/player'
+import { restoreLast, usePlayer } from './store/player'
+import { useYouTube, YT_ENABLED } from './store/youtube'
 import { Icon } from './components/ui'
 import { MiniPlayer, NowPlaying } from './components/player'
 import { UpdateToast } from './components/UpdateToast'
@@ -13,6 +14,8 @@ import SpeakerPage from './pages/Speaker'
 import Library from './pages/Library'
 import Search from './pages/Search'
 import Settings from './pages/Settings'
+
+const VideoSheet = lazy(() => import('./components/VideoSheet'))
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -38,6 +41,18 @@ export default function App() {
   const init = useProgress((s) => s.init)
   const ready = useProgress((s) => s.ready)
   useEffect(() => { init(); load() }, [init, load])
+  // YouTube: full catalog once per session; live check every 2 min while visible and on return.
+  useEffect(() => {
+    if (!YT_ENABLED) return
+    const yt = useYouTube.getState()
+    yt.load()
+    yt.checkLive()
+    const t = setInterval(() => { if (document.visibilityState === 'visible') useYouTube.getState().checkLive() }, 120000)
+    const onVis = () => { if (document.visibilityState === 'visible') useYouTube.getState().checkLive() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis) }
+  }, [])
+  const videoMode = usePlayer((s) => s.mode === 'video' && s.videoOpen)
   useEffect(() => { if (data && ready) restoreLast() }, [data, ready])
   // Coming back to the app: pull new episodes if the catalog is older than 15 minutes.
   useEffect(() => {
@@ -81,6 +96,7 @@ export default function App() {
         <Tabs />
       </div>
       <NowPlaying />
+      {videoMode && <Suspense fallback={null}><VideoSheet /></Suspense>}
       <UpdateToast />
     </BrowserRouter>
   )
