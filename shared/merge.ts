@@ -49,11 +49,11 @@ export function classifyVideo(v: YtVideo): Classified {
 
 const keyOf = (programId: string, seriesTitle: string, n?: number) => (n !== undefined ? `${programId}|${seriesKey(seriesTitle)}|${n}` : undefined)
 
-export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: YtCatalog | null | undefined, opts: MergeOptions = DEFAULT_MERGE): MergeResult {
+export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, opts: MergeOptions = DEFAULT_MERGE): MergeResult {
   const now = opts.now ?? Date.now()
   const videos = new Map<string, YtVideo>()
-  for (const v of yt?.videos ?? []) videos.set(v.id, v)
-  for (const v of live?.videos ?? []) videos.set(v.id, { ...videos.get(v.id), ...v, playlists: videos.get(v.id)?.playlists ?? v.playlists })
+  // Skip live/upcoming streams (older cached syncs can still hold them); only replays are merged.
+  for (const v of yt?.videos ?? []) if (v.live?.state !== 'live' && v.live?.state !== 'upcoming') videos.set(v.id, v)
   if (!videos.size) return { catalog: podcast, aliases: {}, matched: 0, videoOnly: 0 }
 
   const episodes: Episode[] = podcast.episodes.map((e) => ({ ...e, kind: e.kind ?? 'audio' }))
@@ -69,16 +69,15 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
 
   // Oldest first so re-uploads lose to originals.
   const list = [...videos.values()].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt))
-  const items: { v: YtVideo; c: Classified; key?: string; isLive: boolean }[] = []
+  const items: { v: YtVideo; c: Classified; key?: string }[] = []
   for (const v of list) {
-    const isLive = v.live?.state === 'live' || v.live?.state === 'upcoming'
-    if (!isLive && !opts.showShorts && v.durationSec < MIN_VIDEO_SEC) continue
+    if (!opts.showShorts && v.durationSec < MIN_VIDEO_SEC) continue
     const c = classifyVideo(v)
     const key = keyOf(c.programId, c.seriesTitle, c.number)
     const dedupe = key ?? `${c.programId}|${normalize(v.title)}`
     if (seen.has(dedupe)) continue
     seen.add(dedupe)
-    items.push({ v, c, key, isLive })
+    items.push({ v, c, key })
   }
   const attach = (hit: Episode, v: YtVideo) => {
     taken.add(hit.id)
@@ -113,9 +112,9 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
     if (hit) { attach(hit, v); done.add(v.id) }
   }
 
-  for (const { v, c, key, isLive } of items) {
+  for (const { v, c, key } of items) {
     if (done.has(v.id)) continue
-    if (!opts.includeVideoOnly && !isLive) continue
+    if (!opts.includeVideoOnly) continue
     const video = { id: v.id, durationSec: v.durationSec, thumb: v.thumb }
 
     // 3. Video-only episode in the right series.
@@ -141,7 +140,7 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
       number: c.number,
       title: decode(c.title),
       rawTitle: decode(v.title),
-      publishedAt: v.live?.state === 'upcoming' && v.live.startsAt ? v.live.startsAt : v.publishedAt,
+      publishedAt: v.publishedAt,
       durationSec: v.durationSec,
       speakerIds: spk.map((x) => x.id),
       audioUrl: '',
@@ -168,7 +167,9 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
       if (!b) { b = { ...s, id: bid, title: 'Standalone Sessions', speakerIds: [], hue: parseInt(hash(bid), 36) % 360 }; series.set(bid, b) }
       const e = eps[0]
       e.seriesId = bid
-      e.title = e.number !== undefined ? `${s.title} ${e.number}` : (e.title === s.title ? s.title : `${s.title} · ${e.title}`)
+      // A lone video has no series to number it within, so drop any "Class N"/stray number from its title.
+      const name = s.title.replace(/[\s.,:;|–—-]+$/, '')
+      e.title = e.number !== undefined || e.title === s.title || /^Class \d+$/.test(e.title) ? name : `${name} · ${e.title}`
       e.number = undefined
       s.speakerIds.forEach((x) => { if (!b!.speakerIds.includes(x)) b!.speakerIds.push(x) })
       series.delete(sid)
@@ -194,7 +195,7 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
   return {
     catalog: {
       ...podcast,
-      version: `${podcast.version}.${hash(`${matched}|${videoOnly}|${yt?.generatedAt}|${live?.generatedAt}`)}`,
+      version: `${podcast.version}.${hash(`${matched}|${videoOnly}|${yt?.generatedAt}`)}`,
       speakers: [...speakers.values()].sort((a, b) => a.name.localeCompare(b.name)),
       programs,
       series: [...series.values()].sort((a, b) => b.lastDate.localeCompare(a.lastDate)),
@@ -204,13 +205,6 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
     matched,
     videoOnly,
   }
-}
-
-/** Live and upcoming streams, soonest first. */
-export function liveNow(catalog: Catalog): Episode[] {
-  return catalog.episodes
-    .filter((e) => e.live && (e.live.state === 'live' || e.live.state === 'upcoming'))
-    .sort((a, b) => (a.live!.state === 'live' ? -1 : 0) - (b.live!.state === 'live' ? -1 : 0) || (a.live!.startsAt ?? '').localeCompare(b.live!.startsAt ?? ''))
 }
 
 /** Audio↔video offset estimate: YouTube versions often have a longer intro. */

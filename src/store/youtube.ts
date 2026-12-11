@@ -7,11 +7,8 @@ export const YT_ENABLED = import.meta.env.VITE_YT_ENABLED !== 'false'
 
 interface YtState {
   yt: YtCatalog | null
-  live: YtCatalog | null
   ytAt: number | null
-  liveAt: number | null
   load: () => Promise<void>
-  checkLive: () => Promise<void>
 }
 
 async function getJson(url: string): Promise<YtCatalog | null> {
@@ -24,9 +21,7 @@ async function getJson(url: string): Promise<YtCatalog | null> {
 /** Separate store: the podcast catalog and its cache are never touched by YouTube failures. */
 export const useYouTube = create<YtState>((set) => ({
   yt: null,
-  live: null,
   ytAt: null,
-  liveAt: null,
   load: async () => {
     if (!YT_ENABLED) return
     const cached = await idbGet<YtCatalog>('yt').catch(() => undefined)
@@ -37,17 +32,10 @@ export const useYouTube = create<YtState>((set) => ({
       else if (import.meta.env.DEV && !cached) await devFixture(set)
     } catch { if (import.meta.env.DEV && !cached) await devFixture(set) }
   },
-  checkLive: async () => {
-    if (!YT_ENABLED) return
-    try {
-      const live = await getJson('/api/live')
-      if (live) set({ live, liveAt: Date.now() })
-    } catch { /* ignore: the dev fixture provides live data */ }
-  },
 }))
 
 async function devFixture(set: (p: Partial<YtState>) => void) {
   const { ytFixture } = await import('../dev/fixture')
   const f = ytFixture()
-  set({ yt: f.yt, live: f.live, ytAt: Date.now(), liveAt: Date.now() })
+  set({ yt: f.yt, ytAt: Date.now() })
 }

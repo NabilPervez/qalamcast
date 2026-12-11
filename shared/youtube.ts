@@ -32,8 +32,8 @@ export function liveInfo(item: any, now = Date.now()): LiveInfo | undefined {
   if (lbc === 'live') return { state: 'live', startsAt: lsd?.actualStartTime ?? lsd?.scheduledStartTime }
   if (lbc === 'upcoming') {
     const at = lsd?.scheduledStartTime
-    // Cancelled or never started: upcoming for more than 24h past its scheduled time.
-    if (at && now - new Date(at).getTime() > 864e5) return undefined
+    // No scheduled time (a channel's standing placeholder), or upcoming for more than 24h past it: not a real stream.
+    if (!at || now - new Date(at).getTime() > 864e5) return undefined
     return { state: 'upcoming', startsAt: at }
   }
   if (lsd?.actualEndTime) return { state: 'replay', startsAt: lsd.actualStartTime }
@@ -43,7 +43,9 @@ export function liveInfo(item: any, now = Date.now()): LiveInfo | undefined {
 export function toVideo(item: any, channel: ChannelId, playlists: string[], now = Date.now()): YtVideo | null {
   const live = liveInfo(item, now)
   const lbc = item?.snippet?.liveBroadcastContent
-  if (lbc === 'upcoming' && !live) return null // stale/cancelled stream
+  // Live and upcoming streams are not shown (incl. YouTube's permanent "upcoming" placeholders with no
+  // scheduled time). The finished replay arrives through the regular 6-hourly sync.
+  if (lbc === 'live' || lbc === 'upcoming') return null
   if (item?.status?.privacyStatus && item.status.privacyStatus !== 'public') return null
   const th = item?.snippet?.thumbnails
   return {
@@ -175,22 +177,4 @@ const rss = new XMLParser({ ignoreAttributes: false, isArray: (n) => n === 'entr
 export function parseChannelRss(xml: string): string[] {
   const doc = rss.parse(xml)
   return (doc?.feed?.entry ?? []).map((e: any) => String(e['yt:videoId'] ?? '')).filter(Boolean)
-}
-
-/** Cheap live check: channel RSS (free) + one videos.list call. */
-export async function checkLive(env: YtEnv, channels: ResolvedChannel[]): Promise<YtCatalog> {
-  const f = env.fetchImpl ?? fetch
-  const errors: string[] = []
-  const byId = new Map<string, ChannelId>()
-  await Promise.all(channels.map(async (ch) => {
-    try {
-      const res = await f(`https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`, { signal: AbortSignal.timeout(6000) })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      for (const id of parseChannelRss(await res.text())) byId.set(id, ch.channel)
-    } catch (e) { errors.push(`${ch.channel} rss: ${(e as Error).message}`) }
-  }))
-  const details = byId.size ? await client(env).videos([...byId.keys()]).catch((e) => { errors.push((e as Error).message); return [] }) : []
-  const now = Date.now()
-  const videos = details.map((d) => toVideo(d, byId.get(d.id)!, [], now)).filter((v): v is YtVideo => !!v)
-  return { generatedAt: new Date(now).toISOString(), videos, errors }
 }

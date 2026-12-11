@@ -6,7 +6,6 @@ import { usePlayer } from '../store/player'
 import { CHANNEL_LABEL, SUPPORT, fmtDur, seriesProgress, shortName, yearRange } from '../lib'
 import { Avatar, Cover, Icon, PageHeader, Ring, SerifTitle } from '../components/ui'
 import { EpisodeRow, SeriesModeToggle } from '../components/player'
-import { LiveStrip } from '../components/Live'
 
 export default function SeriesPage() {
   const { id = '' } = useParams()
@@ -54,8 +53,6 @@ export default function SeriesPage() {
           <div className="muted small">{yearRange(series)} · {eps.length} classes{total ? ` · ${fmtDur(total)}` : ''} · {series.status === 'ongoing' ? 'Ongoing' : 'Complete'}</div>
         </div>
       </div>
-
-      <LiveStrip seriesId={series.id} />
 
       <div className="series-actions">
         <button className="btn-primary" onClick={() => play((sp.nextUp ?? eps[0]).id)}><Icon name="play" size={18} /> {startLabel}</button>

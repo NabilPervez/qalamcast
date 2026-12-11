@@ -22,7 +22,7 @@ export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean
       <button className="ep-main" onClick={() => (isCur ? toggle() : play(e.id))}>
         <span className="ep-num">{e.number ?? '•'}</span>
         <span className="ep-body">
-          <span className="ep-title">{e.live?.state === 'live' && <b className="live-pill">LIVE</b>}{e.live?.state === 'upcoming' && <b className="live-pill soon">SOON</b>}{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
+          <span className="ep-title">{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
           <span className="ep-meta muted small">
             {e.kind === 'video' ? <span className="badge" title="Video only"><Icon name="video" size={12} /></span> : e.kind === 'both' ? <span className="badge soft" title="Audio + video"><Icon name="video" size={12} /></span> : null}
             {fmtDate(e.publishedAt)}{dur ? ` · ${p && !p.done && p.pos > 30 ? `${fmtDur(dur - p.pos)} left` : fmtDur(dur)}` : ''}

@@ -48,8 +48,8 @@ export function fixture(): Catalog {
   ])
 }
 
-/** DEV-only YouTube data: a matched class, video-only classes, a live stream and an upcoming one. */
-export function ytFixture(): { yt: YtCatalog; live: YtCatalog } {
+/** DEV-only YouTube data: a matched class and video-only classes. */
+export function ytFixture(): { yt: YtCatalog } {
   const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString()
   const v = (id: string, title: string, d: number, dur = 3600, extra: Partial<YtVideo> = {}): YtVideo => ({ id, channel: 'roots', title, publishedAt: ago(d), durationSec: dur, playlists: [], thumb: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, ...extra })
   return {
@@ -60,10 +60,6 @@ export function ytFixture(): { yt: YtCatalog; live: YtCatalog } {
       v('9bZkp7q2f0w', 'Why We Fall | Session 1', 27, 3100, { playlists: ['Heartwork: Rising Again'] }),
       v('kJQP7kiw5Fk', 'Ramadan Night Reminder', 40, 1800, { playlists: ['Special Nights'] }),
       v('YQHsXMglC9A', 'Short clip', 2, 45),
-    ] },
-    live: { generatedAt: ago(0), errors: [], videos: [
-      v('aqz-KE-bpKQ', 'Heartwork: The Messenger | Ustadh AbdelRahman Murphy | Class 31', 0, 0, { live: { state: 'live', startsAt: ago(0.02) } }),
-      v('ScMzIvxBSi4', 'Thirty & Up | Content of Character | Class 41', 0, 0, { live: { state: 'upcoming', startsAt: new Date(Date.now() + 26 * 3600e3).toISOString() } }),
     ] },
   }
 }

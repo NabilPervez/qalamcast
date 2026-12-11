@@ -49,11 +49,11 @@ interface CatalogState {
 
 /** Podcast catalog + YouTube (when available) → indexed catalog for the screens. */
 function build(podcast: Catalog): Indexed {
-  const { yt, live } = useYouTube.getState()
-  if (!yt && !live) return index(podcast)
+  const { yt } = useYouTube.getState()
+  if (!yt) return index(podcast)
   try {
     const { includeVideoOnly, showShorts } = useProgress.getState().settings
-    const r = merge(podcast, yt, live, { includeVideoOnly, showShorts })
+    const r = merge(podcast, yt, { includeVideoOnly, showShorts })
     if (Object.keys(r.aliases).length) useProgress.getState().applyAliases(r.aliases)
     return index(r.catalog)
   } catch (e) {
@@ -114,7 +114,7 @@ export const useData = () => useCatalog((s) => s.data)
 
 // Re-merge when YouTube data or the Sources settings change.
 function rebuild() { const p = useCatalog.getState().podcast; if (p) useCatalog.setState({ data: build(p) }) }
-useYouTube.subscribe((s, prev) => { if (s.yt !== prev.yt || s.live !== prev.live) rebuild() })
+useYouTube.subscribe((s, prev) => { if (s.yt !== prev.yt) rebuild() })
 useProgress.subscribe((s, prev) => {
   if (s.settings.includeVideoOnly !== prev.settings.includeVideoOnly || s.settings.showShorts !== prev.settings.showShorts) rebuild()
 })

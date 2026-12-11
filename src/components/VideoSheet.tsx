@@ -29,19 +29,9 @@ function loadApi(): Promise<any> {
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
 
-function Countdown({ at }: { at: string }) {
-  const [, tick] = useState(0)
-  useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t) }, [])
-  const ms = new Date(at).getTime() - Date.now()
-  if (ms <= 0) return <span>Starting soon</span>
-  const h = Math.floor(ms / 3600e3), m = Math.floor((ms % 3600e3) / 60e3), s = Math.floor((ms % 60e3) / 1000)
-  return <span>Starts in {h ? `${h}h ` : ''}{m}m {String(s).padStart(2, '0')}s</span>
-}
-
 function Player({ e, start }: { e: Episode; start: number }) {
   const host = useRef<HTMLDivElement>(null)
   const [err, setErr] = useState<string | null>(null)
-  const isLive = e.live?.state === 'live' || e.live?.state === 'upcoming'
 
   useEffect(() => {
     let player: any
@@ -70,7 +60,7 @@ function Player({ e, start }: { e: Episode; start: number }) {
           onReady: () => {
             const rate = usePlayer.getState().rate
             try { player.setPlaybackRate(rate) } catch { /* noop */ }
-            if (start > 0 && !isLive) player.seekTo(start, true)
+            if (start > 0) player.seekTo(start, true)
             player.playVideo()
             registerVideo({
               time: () => player.getCurrentTime?.() ?? 0,
@@ -148,7 +138,6 @@ export default function VideoSheet() {
   const series = data.series.get(e.seriesId)
   const program = data.programs.get(e.programId)
   const nxt = neighbor(e.id, 1)
-  const live = e.live?.state
   const nudge = (d: number) => {
     updateSettings({ videoOffsets: { ...settings.videoOffsets, [e.id]: (settings.videoOffsets[e.id] ?? 0) + d } })
   }
@@ -157,7 +146,7 @@ export default function VideoSheet() {
     <div className="sheet video-sheet" role="dialog" aria-label="Video">
       <header className="page-header">
         <button className="icon-btn" onClick={() => st.openVideo(false)} aria-label="Close video (pauses)"><Icon name="down" /></button>
-        <div className="eyebrow">{live === 'live' ? <span className="live-pill">LIVE</span> : live === 'upcoming' ? 'Upcoming stream' : 'Video'}</div>
+        <div className="eyebrow">Video</div>
         <span />
       </header>
       <Player key={e.video.id} e={e} start={st.videoStart} />
@@ -166,12 +155,11 @@ export default function VideoSheet() {
           {series && <Link to={`/series/${encodeURIComponent(series.id)}`} onClick={() => st.openVideo(false)} className="eyebrow link">{program?.title} · {series.title}</Link>}
           <h2 className="serif np-title">{e.title}</h2>
           <div className="muted">{speakerNames(data, e.speakerIds)}</div>
-          {live === 'upcoming' && e.live?.startsAt && <div className="muted small"><Countdown at={e.live.startsAt} /></div>}
         </div>
         <SourceToggle e={e} />
         <p className="muted small video-note">{e.audioUrl ? 'If the screen turns off, the podcast audio carries on from the same point.' : 'No podcast audio for this class yet, so it pauses when the screen turns off.'}</p>
         <div className="pill-row">
-          {!live || live === 'replay' ? <button className={`pill ${panel ? 'active' : ''}`} onClick={() => setPanel(!panel)}>{st.rate}×</button> : null}
+          <button className={`pill ${panel ? 'active' : ''}`} onClick={() => setPanel(!panel)}>{st.rate}×</button>
           {e.kind === 'both' && (
             <>
               <button className="pill" onClick={() => { nudge(-10); st.skip(-10) }} aria-label="Sync back 10 seconds">Sync −10s</button>

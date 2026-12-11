@@ -12,7 +12,7 @@ export default function Settings() {
   const source = useCatalog((s) => s.source)
   const { refresh, refreshing, fetchedAt } = useCatalog()
   const upd = useUpdate()
-  const { yt, ytAt, live } = useYouTube()
+  const { yt, ytAt } = useYouTube()
   const programs = useCatalog((s) => s.data!.catalog.programs)
   const videoCount = catalog.episodes.filter((e) => e.video).length
   const [epMsg, setEpMsg] = useState('')
@@ -29,7 +29,8 @@ export default function Settings() {
     a.href = URL.createObjectURL(blob)
     a.download = `qalam-cast-progress-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
-    URL.revokeObjectURL(a.href)
+    // Revoking right away cancels the download in Safari.
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
   }
   const importData = async (f: File) => {
     try {
@@ -63,7 +64,7 @@ export default function Settings() {
         <>
           <h3 className="eyebrow settings-h">Sources</h3>
           <div className="settings">
-            <label className="setting"><span>Include YouTube-only videos<br /><span className="muted small">Classes and streams with no podcast audio yet</span></span>
+            <label className="setting"><span>Include YouTube-only videos<br /><span className="muted small">Classes and stream replays with no podcast audio yet</span></span>
               <input type="checkbox" checked={settings.includeVideoOnly} onChange={(e) => updateSettings({ includeVideoOnly: e.target.checked })} />
             </label>
             <label className="setting"><span>Show Shorts and clips<br /><span className="muted small">Videos under 3 minutes</span></span>
@@ -95,7 +96,7 @@ export default function Settings() {
         </div>
         {YT_ENABLED && (
           <div className="setting">
-            <span>Videos<br /><span className="muted small">{yt ? `${videoCount} classes with video · updated ${new Date(ytAt ?? yt.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : 'YouTube not connected yet'}{live ? ` · live check ${new Date(live.generatedAt).toLocaleTimeString([], { timeStyle: 'short' })}` : ''}</span></span>
+            <span>Videos<br /><span className="muted small">{yt ? `${videoCount} classes with video · updated ${new Date(ytAt ?? yt.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : 'YouTube not connected yet'}</span></span>
           </div>
         )}
       </div>

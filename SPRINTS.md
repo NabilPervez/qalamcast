@@ -30,7 +30,7 @@
 - "Prefer video" per program (default off)
 - **DoD:** Switching keeps position (audio pos + offset ↔ video pos − offset) ✅ in a headless browser flow. Video pauses when hidden ✅ (visibilitychange). Progress survives a reload ✅ (same IndexedDB record; `restoreLast` restores video episodes). Real playback: ⏳ verify on device.
 
-## Sprint 5: Live
+## Sprint 5: Live (removed 11 Dec 2026, see Sprint 7)
 - `/api/live` (channel RSS + one `videos.list`), polled every 2 min while visible and on return to the app
 - Home LIVE banner + Upcoming cards (countdown, Add to calendar .ics), same strip on series pages, LIVE/SOON pills in lists
 - Replay → audio merge through series + class number, progress moved by alias
@@ -42,6 +42,14 @@
 - Matching fix: exact matches run for every video before any fuzzy match, and fuzzy matches can't pair different class numbers (fixes Treasury Class 1/2 showing as video-only).
 - **DoD:** 35 tests green, build green, toggle + handoff verified in a headless browser. ⏳ Verify on phone with the screen off.
 
+## Sprint 7 (11 Dec 2026): Remove live + bug audit
+- Removed `/api/live`, the 2-minute live poll, LIVE/Upcoming cards on Home and series pages, LIVE/SOON pills and the upcoming countdown in the video sheet. Live and upcoming videos are dropped at ingest (`toVideo`) and skipped in `merge` (covers older cached syncs on phones).
+- Root cause of the false "Upcoming" card: `liveInfo` treated an upcoming item with no `scheduledStartTime` as upcoming forever. Fixed and tested.
+- Standalone Sessions titles no longer get a stray class number or trailing punctuation ("…Feel Empty. 1" → "…Feel Empty").
+- Previous in video mode now reads the video's time (it read the paused audio element).
+- Export progress no longer revokes the download URL before Safari starts the download.
+- **DoD:** 42 tests green, typecheck + build green. ⏳ Verify on phone that Home no longer shows the Upcoming card.
+
 ## Deviations from PRD v0.2
 1. **Catalog freshness.** PRD: a scheduled function triggers a build hook, and a GitHub Action commits the catalog. Built: an on-demand `/api/catalog` function with a 30-minute CDN cache, plus a daily GitHub Action that commits `data/catalog.json` as a snapshot. Reason: this session can't reach the Netlify or GitHub APIs to create build hooks, and this design is simpler and always fresh. The committed snapshot keeps the diffable history from O5.
 2. **Repo.** I used the existing empty repo `NabilPervez/qalamcast` instead of a new `qalam-cast` repo. Reason: I can't create repos from this session. Note that the repo is **public**, so switch it to private in GitHub settings if you want.
@@ -49,5 +57,5 @@
 4. **YouTube sync storage (Sprint 3).** PRD-youtube: `/api/youtube` fetches on demand behind a 6h CDN cache. Built: a scheduled `youtube-sync` function writes to Netlify Blobs every 6h, and `/api/youtube` serves the stored copy (syncing inline only if it's missing or stale). Reason: a full sync is ~400 API calls and can exceed a request's time limit; the scheduled run has more time and users never wait on it.
 5. **Feature flag default (Sprint 3).** PRD-youtube: both `VITE_YT_ENABLED` and the key are required. Built: YouTube is on unless `VITE_YT_ENABLED=false`; the key alone decides. Reason: one less setting to manage, and the app is unchanged without the key.
 6. **Mini-player during video (Sprint 4).** The YouTube player can't shrink below 200×200 or hide, so closing the video sheet pauses the video; the mini-player shows the thumbnail with "tap to resume" instead of playing on.
-7. **Upcoming streams in lists.** Upcoming and live streams show on Home (banner/cards) and in their series with a SOON/LIVE pill, but are left out of "New this week".
+7. **Live streams removed (11 Dec 2026).** PRD-youtube Sprint 5 (LIVE banner, Upcoming cards, `/api/live`) was built, then removed at Nabil's request. Reason: a channel's standing "upcoming" placeholder stream (no scheduled time) showed as "Upcoming · starts Soon" every day, and live viewing isn't needed in the app. Finished replays still arrive through the 6-hourly sync and merge with podcast audio as before.
 8. **Channel ids.** Not verified from this session (YouTube is blocked here). Roots is resolved from handles `@RootsDFW` / `@RootsCommunity`, Qalam from username `qalaminstitute`. If Settings → About shows "channel not found", set the id in `YT_CHANNELS`.

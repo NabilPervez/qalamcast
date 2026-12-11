@@ -6,7 +6,6 @@ import { usePlayer } from '../store/player'
 import { seriesProgress } from '../lib'
 import { Cover, Icon, Section, SeriesCard } from '../components/ui'
 import { EpisodeRow } from '../components/player'
-import { LiveStrip } from '../components/Live'
 import type { Episode } from '../../shared/types'
 
 export default function Home() {
@@ -27,7 +26,7 @@ export default function Home() {
     const cont: Episode[] = [...inProgress.slice(0, 5)]
     for (const { sp } of started) if (sp.nextUp && !cont.some((e) => e.seriesId === sp.nextUp!.seriesId)) cont.push(sp.nextUp)
     const fresh = [...data.catalog.episodes]
-      .filter((e) => new Date(e.publishedAt).getTime() > newSince && e.live?.state !== 'upcoming' && e.live?.state !== 'live')
+      .filter((e) => new Date(e.publishedAt).getTime() > newSince)
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .slice(0, 8)
     return { cont: cont.slice(0, 10), fresh, mine: started.map((x) => x.s), ongoing: data.catalog.series.filter((s) => s.status === 'ongoing') }
@@ -42,8 +41,6 @@ export default function Home() {
         </div>
         <Link to="/settings" className="icon-btn" aria-label="Settings"><Icon name="settings" /></Link>
       </header>
-
-      <LiveStrip />
 
       {cont.length > 0 && (
         <Section title="Continue listening" eyebrow="Pick up where you left off">

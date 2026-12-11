@@ -41,17 +41,8 @@ export default function App() {
   const init = useProgress((s) => s.init)
   const ready = useProgress((s) => s.ready)
   useEffect(() => { init(); load() }, [init, load])
-  // YouTube: full catalog once per session; live check every 2 min while visible and on return.
-  useEffect(() => {
-    if (!YT_ENABLED) return
-    const yt = useYouTube.getState()
-    yt.load()
-    yt.checkLive()
-    const t = setInterval(() => { if (document.visibilityState === 'visible') useYouTube.getState().checkLive() }, 120000)
-    const onVis = () => { if (document.visibilityState === 'visible') useYouTube.getState().checkLive() }
-    document.addEventListener('visibilitychange', onVis)
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis) }
-  }, [])
+  // YouTube: full catalog once per session (and again on catalog refresh).
+  useEffect(() => { if (YT_ENABLED) useYouTube.getState().load() }, [])
   const videoMode = usePlayer((s) => s.mode === 'video' && s.videoOpen)
   useEffect(() => { if (data && ready) restoreLast() }, [data, ready])
   // Coming back to the app: pull new episodes if the catalog is older than 15 minutes.

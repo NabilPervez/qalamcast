@@ -11,7 +11,7 @@ A personal, audio-first PWA for classes from **Roots Community** and **Qalam Ins
 ## Where the content comes from
 Audio streams **directly from the official podcast RSS feeds** that Roots and Qalam publish for podcast apps. Nothing is downloaded or re-hosted.
 
-**YouTube (v1):** YouTube-only classes and live streams come from the YouTube Data API (metadata only) and play in YouTube's own embedded player, visible on screen and never in the background. Podcast audio stays the default whenever an episode has it.
+**YouTube (v1):** YouTube-only classes and finished stream replays come from the YouTube Data API (metadata only) and play in YouTube's own embedded player, visible on screen and never in the background. Podcast audio stays the default whenever an episode has it.
 
 | Feed | Program |
 |---|---|
@@ -35,7 +35,6 @@ Please support them: [Roots](https://rootsdfw.org/sustain) · [Qalam](https://su
 Daily GitHub Action ──► data/catalog.json (diffable snapshot + bundled fallback)
 
 YouTube Data API ──► youtube-sync (scheduled, every 6h) ──► Netlify Blobs ──► /api/youtube (CDN 6h)
-Channel RSS + videos.list ──► /api/live (CDN 2 min, polled every 2 min while the app is open)
              shared/merge.ts (client): match video ↔ podcast episode → one item, shared progress
              VideoSheet: YouTube IFrame player (lazy-loaded) + Watch/Listen switch
 ```

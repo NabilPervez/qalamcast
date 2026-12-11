@@ -102,11 +102,9 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       saveNow()
       if (!audio.paused) audio.pause()
       const p = useProgress.getState().progress[id]
-      const isLive = e.live?.state === 'live' || e.live?.state === 'upcoming'
       const audioPos = p && !p.done ? Math.max(0, p.pos - 5) : 0
-      const start = isLive ? 0 : e.kind === 'both' ? audioPos + offsetFor(e) : audioPos
+      const start = e.kind === 'both' ? audioPos + offsetFor(e) : audioPos
       const rate = useProgress.getState().settings.seriesSpeed[e.seriesId] ?? useProgress.getState().settings.speed
-      set({ mode: 'video' })
       if (e.audioUrl) primeAudio(e.audioUrl)
       else audio.removeAttribute('src')
       set({ currentId: id, mode: 'video', videoOpen: true, sheetOpen: false, videoStart: start, pos: audioPos, dur: e.durationSec || e.video?.durationSec || 0, rate, error: null, playing: false, buffering: false })
@@ -144,7 +142,8 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   next: () => { const id = get().currentId; const n = id && neighbor(id, 1); if (n) get().play(n.id) },
   prev: () => {
     const id = get().currentId
-    if (audio.currentTime > 10) return get().seek(0)
+    const t = get().mode === 'video' ? videoCtl?.time() ?? 0 : audio.currentTime
+    if (t > 10) return get().seek(0)
     const p = id && neighbor(id, -1)
     if (p) get().play(p.id)
   },
@@ -198,7 +197,6 @@ export const usePlayer = create<PlayerState>((set, get) => ({
 
 /** Called by the VideoSheet every few seconds and on pause/end. Video time → progress (audio timeline for 'both'). */
 export function saveVideoProgress(e: Episode, videoTime: number, videoDur: number) {
-  if (e.live?.state === 'live' || e.live?.state === 'upcoming') return
   if (e.kind === 'both' && e.durationSec) {
     const pos = Math.max(0, Math.min(e.durationSec, videoTime - offsetFor(e)))
     useProgress.getState().save(e.id, pos, e.durationSec)
