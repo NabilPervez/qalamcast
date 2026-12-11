@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { EpisodeNotes } from './notes'
+import { useEffect, useRef, useState } from 'react'
+import { EpisodeNotes, LibraryPills, useComposer } from './notes'
+import { useLibrary, inProgress } from '../store/library'
 import { Link } from 'react-router-dom'
 import { useData } from '../store/catalog'
 import { usePlayer, neighbor } from '../store/player'
@@ -8,9 +9,10 @@ import { fmtDate, fmtDur, fmtTime, speakerNames } from '../lib'
 import { Cover, Icon, SkipIcon } from './ui'
 import type { Episode } from '../../shared/types'
 
-export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean }) {
+export function EpisodeRow({ e, showSeries, menu = true }: { e: Episode; showSeries?: boolean; menu?: boolean }) {
   const data = useData()!
   const p = useProgress((s) => s.progress[e.id])
+  const m = useLibrary((s) => s.episodes[e.id])
   const newSince = useProgress((s) => s.newSince)
   const { currentId, playing, play, toggle } = usePlayer()
   const isCur = currentId === e.id
@@ -25,6 +27,8 @@ export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean
         <span className="ep-body">
           <span className="ep-title">{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
           <span className="ep-meta muted small">
+            {m?.fav && <span className="mark fav" title="Favorite"><Icon name="heartFill" size={12} /></span>}
+            {m?.later && <span className="mark" title="Need to watch"><Icon name="bookmarkFill" size={12} /></span>}
             {e.kind === 'video' ? <span className="badge" title="Video only"><Icon name="video" size={12} /></span> : e.kind === 'both' ? <span className="badge soft" title="Audio + video"><Icon name="video" size={12} /></span> : null}
             {fmtDate(e.publishedAt)}{dur ? ` · ${p && !p.done && p.pos > 30 ? `${fmtDur(dur - p.pos)} left` : fmtDur(dur)}` : ''}
             {e.speakerIds.length > 1 || (showSeries && e.speakerIds.length) ? ` · ${speakerNames(data, e.speakerIds)}` : ''}
@@ -33,6 +37,38 @@ export function EpisodeRow({ e, showSeries }: { e: Episode; showSeries?: boolean
         </span>
         <span className={`ep-play ${isCur && playing ? 'on' : ''}`}>{p?.done && !isCur ? <Icon name="check" size={18} /> : <Icon name={isCur && playing ? 'pause' : 'play'} size={18} />}</span>
       </button>
+      {menu && <RowMenu e={e} />}
+    </div>
+  )
+}
+
+/** ⋯ on every class row: favorite, need to watch, finished/unfinished, reset, remove from In progress. */
+export function RowMenu({ e }: { e: Episode }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const p = useProgress((s) => s.progress[e.id])
+  const setDone = useProgress((s) => s.setDone)
+  const m = useLibrary((s) => s.episodes[e.id])
+  const toggle = useLibrary((s) => s.toggle)
+  useEffect(() => {
+    if (!open) return
+    const close = (ev: Event) => { if (!ref.current?.contains(ev.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [open])
+  const act = (f: () => void) => () => { f(); setOpen(false) }
+  return (
+    <div className="menu-wrap row-menu" ref={ref}>
+      <button className="icon-btn sm" onClick={() => setOpen(!open)} aria-label="Class options" aria-expanded={open}><Icon name="more" size={18} /></button>
+      {open && (
+        <div className="menu">
+          <button onClick={act(() => toggle(e.id, 'fav'))}><Icon name={m?.fav ? 'heartFill' : 'heart'} size={16} /> {m?.fav ? 'Remove from favorites' : 'Favorite'}</button>
+          <button onClick={act(() => toggle(e.id, 'later'))}><Icon name={m?.later ? 'bookmarkFill' : 'bookmark'} size={16} /> {m?.later ? 'Remove from Need to watch' : 'Need to watch'}</button>
+          {inProgress(p, m) && <button onClick={act(() => toggle(e.id, 'dismissed', true))}><Icon name="close" size={16} /> Remove from In progress</button>}
+          <button onClick={act(() => setDone([e.id], !p?.done))}><Icon name="check" size={16} /> {p?.done ? 'Mark as unfinished' : 'Mark as finished'}</button>
+          {p && !p.done && p.pos > 0 && <button onClick={act(() => setDone([e.id], false))}><Icon name="prev" size={16} /> Reset progress</button>}
+        </div>
+      )}
     </div>
   )
 }
@@ -79,8 +115,7 @@ export function NowPlaying() {
   const settings = useProgress((s) => s.settings)
   const [scrub, setScrub] = useState<number | null>(null)
   const [panel, setPanel] = useState<'speed' | 'sleep' | null>(null)
-  const [composing, setComposing] = useState<number | null>(null)
-  useEffect(() => setComposing(null), [st.currentId])
+  const composer = useComposer()
   const [, tick] = useState(0)
   useEffect(() => { if (typeof st.sleepAt !== 'number') return; const t = setInterval(() => tick((x) => x + 1), 15000); return () => clearInterval(t) }, [st.sleepAt])
   useEffect(() => {
@@ -132,7 +167,8 @@ export function NowPlaying() {
         <div className="pill-row">
           <button className={`pill ${panel === 'speed' ? 'active' : ''}`} onClick={() => setPanel(panel === 'speed' ? null : 'speed')}>{st.rate}×</button>
           <button className={`pill ${panel === 'sleep' || st.sleepAt ? 'active' : ''}`} onClick={() => setPanel(panel === 'sleep' ? null : 'sleep')}><Icon name="moon" size={14} /> {sleepLabel}</button>
-          <button className={`pill ${composing != null ? 'active' : ''}`} onClick={() => setComposing(composing != null ? null : Math.floor(st.pos))}><Icon name="note" size={14} /> Note</button>
+          <button className={`pill ${composer.composing != null ? 'active' : ''}`} onClick={composer.toggle}><Icon name="note" size={14} /> Note</button>
+          <LibraryPills e={e} />
           {e.link && <a className="pill" href={e.link} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
         {panel === 'speed' && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(null) }}>{r}×</button>)}</div>}
@@ -142,11 +178,11 @@ export function NowPlaying() {
             {st.sleepAt && <button className="pill" onClick={() => { st.setSleep(null); setPanel(null) }}>Off</button>}
           </div>
         )}
-        <EpisodeNotes e={e} series={series} composing={composing} setComposing={setComposing} />
+        <EpisodeNotes e={e} series={series} composer={composer} />
         {nxt && (
           <div className="up-next">
             <div className="eyebrow">Up next</div>
-            <EpisodeRow e={nxt} />
+            <EpisodeRow e={nxt} menu={false} />
           </div>
         )}
       </div>

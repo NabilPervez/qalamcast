@@ -5,6 +5,7 @@ import { PageHeader, SerifTitle } from '../components/ui'
 import { SUPPORT } from '../lib'
 import { useUpdate } from '../store/update'
 import { useNotes } from '../store/notes'
+import { useLibrary } from '../store/library'
 import { useYouTube, YT_ENABLED } from '../store/youtube'
 
 export default function Settings() {
@@ -25,7 +26,7 @@ export default function Settings() {
   const [msg, setMsg] = useState('')
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ app: 'qalam-cast', exportedAt: new Date().toISOString(), progress, settings, notes: useNotes.getState().notes }, null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify({ app: 'qalam-cast', exportedAt: new Date().toISOString(), progress, settings, notes: useNotes.getState().notes, noteTags: useNotes.getState().customTags, library: { episodes: useLibrary.getState().episodes, series: useLibrary.getState().series } }, null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `qalam-cast-progress-${new Date().toISOString().slice(0, 10)}.json`
@@ -39,7 +40,9 @@ export default function Settings() {
       if (json.app !== 'qalam-cast') throw new Error()
       importAll(json)
       const nNotes = useNotes.getState().importAll(json.notes)
-      setMsg(`Imported ${Object.keys(json.progress ?? {}).length} episodes of progress${nNotes ? ` and ${nNotes} notes` : ''}.`)
+      for (const t of Array.isArray(json.noteTags) ? json.noteTags : []) useNotes.getState().addTag(String(t))
+      const nLib = useLibrary.getState().importAll(json.library)
+      setMsg(`Imported ${Object.keys(json.progress ?? {}).length} episodes of progress${nNotes ? `, ${nNotes} notes` : ''}${nLib ? `, ${nLib} library marks` : ''}.`)
     } catch { setMsg('That file is not a Qalam Cast backup.') }
   }
 
@@ -56,6 +59,9 @@ export default function Settings() {
         </label>
         <label className="setting"><span>Default speed</span>
           <select value={settings.speed} onChange={(e) => updateSettings({ speed: Number(e.target.value) })}>{[0.75, 1, 1.25, 1.5, 1.75, 2].map((n) => <option key={n} value={n}>{n}×</option>)}</select>
+        </label>
+        <label className="setting"><span>Pause while writing a note</span>
+          <input type="checkbox" checked={settings.pauseOnNote} onChange={(e) => updateSettings({ pauseOnNote: e.target.checked })} />
         </label>
         <label className="setting"><span>Autoplay next class</span>
           <input type="checkbox" checked={settings.autoplayNext} onChange={(e) => updateSettings({ autoplayNext: e.target.checked })} />
@@ -105,7 +111,7 @@ export default function Settings() {
 
       <h3 className="eyebrow settings-h">Backup</h3>
       <div className="settings">
-        <button className="setting" onClick={exportData}><span>Export progress</span><span className="muted small">{Object.keys(progress).length} episodes</span></button>
+        <button className="setting" onClick={exportData}><span>Export backup</span><span className="muted small">{Object.keys(progress).length} episodes</span></button>
         <button className="setting" onClick={() => file.current?.click()}><span>Import progress</span><span className="muted small">.json</span></button>
         <input ref={file} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
       </div>

@@ -7,6 +7,7 @@ import { videoOffset } from '../../shared/merge'
 /** Controller registered by the (lazy-loaded) VideoSheet while a YouTube player exists. */
 export interface VideoCtl { time: () => number; pause: () => void; play: () => void; seek: (t: number) => void; setRate: (r: number) => void }
 let videoCtl: VideoCtl | null = null
+let shadowPlaying = false
 export function registerVideo(ctl: VideoCtl | null) { videoCtl = ctl }
 
 /** Audio or video for an episode with both: series toggle, then per-program preference, then audio. */
@@ -21,7 +22,9 @@ function primeAudio(url: string) {
   if (!audio || !url) return
   if (audio.src !== url) { audio.src = url; audio.load() }
   audio.muted = true
-  audio.play().then(() => { audio.pause(); audio.muted = false }).catch(() => { audio.muted = false })
+  // Don't undo shadow playback or an audio handoff that started while this promise was pending.
+  const settle = () => { if (!shadowPlaying && usePlayer.getState().mode === 'video') { audio.pause(); audio.muted = false } }
+  audio.play().then(settle).catch(settle)
 }
 
 /** Seconds the YouTube version runs ahead of the podcast audio for this episode (estimate + user nudge). */
@@ -44,6 +47,8 @@ interface PlayerState {
   /** 'video' while a YouTube player owns playback (video-only episodes, or after Watch). */
   mode: 'audio' | 'video'
   videoOpen: boolean
+  /** Video-only class minimized while playing: the YouTube player shrinks to a docked mini window and keeps going. */
+  videoDocked: boolean
   /** Where the video player should start (seconds, video timeline). */
   videoStart: number
   error: string | null
@@ -61,7 +66,10 @@ interface PlayerState {
   watch: () => void
   /** Switch back from video to podcast audio at the same point. */
   listen: () => void
+  /** open=false minimizes: classes with podcast audio hand off to audio, video-only classes dock. */
   openVideo: (open: boolean) => void
+  /** Stop the video and close it (dock ×). */
+  closeVideo: () => void
 }
 
 const ep = (id: string | null): Episode | undefined => (id ? useCatalog.getState().data?.episodes.get(id) : undefined)
@@ -92,6 +100,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   sheetOpen: false,
   mode: 'audio',
   videoOpen: false,
+  videoDocked: false,
   videoStart: 0,
   error: null,
   play: (id, at) => {
@@ -99,7 +108,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     if (!e) return
     const prefer = e.kind === 'both' && preferredMode(e) === 'video'
     if (e.kind === 'video' || !e.audioUrl || prefer) {
-      if (get().currentId === id && get().mode === 'video') { set({ videoOpen: true }); if (at != null) videoCtl?.seek(at + offsetFor(e)); videoCtl?.play(); return }
+      if (get().currentId === id && get().mode === 'video') { if (!get().videoOpen) set({ videoOpen: true }); if (at != null) videoCtl?.seek(at + offsetFor(e)); videoCtl?.play(); return }
       saveNow()
       if (!audio.paused) audio.pause()
       const p = useProgress.getState().progress[id]
@@ -108,11 +117,12 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       const rate = useProgress.getState().settings.seriesSpeed[e.seriesId] ?? useProgress.getState().settings.speed
       if (e.audioUrl) primeAudio(e.audioUrl)
       else audio.removeAttribute('src')
-      set({ currentId: id, mode: 'video', videoOpen: true, sheetOpen: false, videoStart: start, pos: audioPos, dur: e.durationSec || e.video?.durationSec || 0, rate, error: null, playing: false, buffering: false })
+      set({ currentId: id, mode: 'video', videoOpen: true, videoDocked: false, sheetOpen: false, videoStart: start, pos: audioPos, dur: e.durationSec || e.video?.durationSec || 0, rate, error: null, playing: false, buffering: false })
       localStorage.setItem('qc:last', id)
       return
     }
-    if (get().mode === 'video') { videoCtl?.pause(); set({ mode: 'audio', videoOpen: false }) }
+    if (get().mode === 'video') { set({ mode: 'audio', videoOpen: false, videoDocked: false }); videoCtl?.pause(); audio.muted = false }
+    audio.muted = false
     if (get().currentId === id && audio.src) { if (at != null) audio.currentTime = at; audio.play().catch(() => {}); return }
     saveNow()
     const { progress, settings } = useProgress.getState()
@@ -133,7 +143,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   toggle: () => {
     const { currentId } = get()
     if (!currentId) return
-    if (get().mode === 'video') { if (get().playing) videoCtl?.pause(); else { set({ videoOpen: true }); videoCtl?.play() } return }
+    if (get().mode === 'video') { if (get().playing) videoCtl?.pause(); else { if (!get().videoOpen) set({ videoOpen: true }); videoCtl?.play() } return }
     if (!audio.src) return get().play(currentId)
     if (audio.paused) audio.play().catch(() => {})
     else audio.pause()
@@ -160,10 +170,18 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   setSleep: (min) => set({ sleepAt: min === null || min === 'end' ? min : Date.now() + min * 60000 }),
   openSheet: (open) => set({ sheetOpen: open }),
   openVideo: (open) => {
-    if (open) return set({ videoOpen: true })
+    if (open) return set({ videoOpen: true, videoDocked: false })
+    if (get().playing) {
+      if (handoffToAudio()) return
+      return set({ videoDocked: true })
+    }
+    get().closeVideo()
+  },
+  closeVideo: () => {
     const t = videoCtl?.time()
     videoCtl?.pause()
-    set({ videoOpen: false, ...(t != null && t > 0 ? { videoStart: t } : {}) })
+    if (!audio.paused) audio.pause()
+    set({ videoOpen: false, videoDocked: false, ...(t != null && t > 0 ? { videoStart: t } : {}) })
   },
   watch: () => {
     const e = ep(get().currentId)
@@ -174,27 +192,55 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     set({ mode: 'video', videoOpen: true, sheetOpen: false, videoStart: at + offsetFor(e), playing: false })
     primeAudio(e.audioUrl)
   },
-  listen: () => {
-    const e = ep(get().currentId)
-    if (!e?.audioUrl) return
-    audio.muted = false
-    const vt = videoCtl?.time() ?? get().videoStart
-    videoCtl?.pause()
-    const at = Math.max(0, vt - offsetFor(e))
-    set({ mode: 'audio', videoOpen: false, sheetOpen: true, pos: at })
-    const resume = () => { audio.currentTime = at; audio.play().catch(() => {}) }
-    if (audio.src && audio.src === e.audioUrl) return resume()
+  listen: () => { handoffToAudio({ sheet: true }) },
+}))
+
+/**
+ * Shadow audio. While a class with both versions plays as video, its podcast audio runs muted alongside,
+ * kept within 2s of the video. Minimizing the app (or the video) then only has to unmute an element that is
+ * already playing, which browsers allow in the background; a fresh play() from a hidden page is often blocked.
+ * Called by the VideoSheet on every YouTube state change and every 5s. Never touches YouTube media.
+ */
+export function syncShadow(videoTime: number, playing: boolean) {
+  const st = usePlayer.getState()
+  const e = ep(st.currentId)
+  if (!audio || !e?.audioUrl || !e.video || st.mode !== 'video') return
+  shadowPlaying = playing
+  const at = Math.max(0, videoTime - offsetFor(e))
+  audio.muted = true
+  if (audio.src !== e.audioUrl) {
     audio.src = e.audioUrl
-    const rate = useProgress.getState().settings.seriesSpeed[e.seriesId] ?? useProgress.getState().settings.speed
-    audio.playbackRate = rate
-    audio.defaultPlaybackRate = rate
     const onMeta = () => { audio.currentTime = at; audio.removeEventListener('loadedmetadata', onMeta) }
     audio.addEventListener('loadedmetadata', onMeta)
-    setMediaSession(e)
-    set({ pos: at, rate, buffering: true })
-    audio.play().catch(() => set({ playing: false, buffering: false }))
-  },
-}))
+  } else if (audio.readyState >= 1 && Math.abs(audio.currentTime - at) > 2) audio.currentTime = at
+  if (audio.playbackRate !== st.rate) { audio.playbackRate = st.rate; audio.defaultPlaybackRate = st.rate }
+  if (playing && audio.paused) audio.play().catch(() => {})
+  else if (!playing && !audio.paused) audio.pause()
+}
+
+/** Video → podcast audio at the same point, without a gap. Returns false when the class has no audio. */
+export function handoffToAudio(opts: { sheet?: boolean } = {}): boolean {
+  const st = usePlayer.getState()
+  const e = ep(st.currentId)
+  if (!audio || !e?.audioUrl) return false
+  shadowPlaying = false
+  const vt = videoCtl?.time() || st.videoStart
+  const at = Math.max(0, vt - (e.video ? offsetFor(e) : 0))
+  if (audio.src !== e.audioUrl) {
+    audio.src = e.audioUrl
+    const onMeta = () => { audio.currentTime = at; audio.removeEventListener('loadedmetadata', onMeta) }
+    audio.addEventListener('loadedmetadata', onMeta)
+  } else if (Math.abs(audio.currentTime - at) > 2) audio.currentTime = at
+  audio.muted = false
+  audio.playbackRate = st.rate
+  audio.defaultPlaybackRate = st.rate
+  // Switch mode first so the YouTube pause below doesn't flip `playing` off.
+  usePlayer.setState({ mode: 'audio', videoOpen: false, videoDocked: false, pos: at, playing: true, ...(opts.sheet ? { sheetOpen: true } : {}) })
+  setMediaSession(e)
+  if (audio.paused) audio.play().catch(() => usePlayer.setState({ playing: false }))
+  videoCtl?.pause()
+  return true
+}
 
 /** Called by the VideoSheet every few seconds and on pause/end. Video time → progress (audio timeline for 'both'). */
 export function saveVideoProgress(e: Episode, videoTime: number, videoDur: number) {
@@ -225,8 +271,8 @@ function setMediaSession(e: Episode) {
 if (audio) {
   const s = () => usePlayer.getState()
   const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
-    ['play', () => audio.play()],
-    ['pause', () => audio.pause()],
+    ['play', () => (s().mode === 'video' ? videoCtl?.play() : audio.play())],
+    ['pause', () => (s().mode === 'video' ? videoCtl?.pause() : audio.pause())],
     ['seekbackward', (d) => s().skip(-(d.seekOffset ?? useProgress.getState().settings.skipBack))],
     ['seekforward', (d) => s().skip(d.seekOffset ?? useProgress.getState().settings.skipFwd)],
     ['seekto', (d) => d.seekTime != null && s().seek(d.seekTime)],
@@ -239,13 +285,15 @@ if (audio) {
   try { (navigator as any).audioSession && ((navigator as any).audioSession.type = 'playback') } catch { /* noop */ }
 
   audio.addEventListener('play', () => { if (usePlayer.getState().mode === 'audio') usePlayer.setState({ playing: true }) })
-  audio.addEventListener('playing', () => usePlayer.setState({ buffering: false }))
-  audio.addEventListener('waiting', () => usePlayer.setState({ buffering: true }))
+  const isAudio = () => usePlayer.getState().mode === 'audio'
+  audio.addEventListener('playing', () => isAudio() && usePlayer.setState({ buffering: false }))
+  audio.addEventListener('waiting', () => isAudio() && usePlayer.setState({ buffering: true }))
   audio.addEventListener('pause', () => { if (usePlayer.getState().mode === 'audio') usePlayer.setState({ playing: false }); saveNow(); flushProgress() })
   audio.addEventListener('error', () => usePlayer.getState().mode === 'audio' && audio.getAttribute('src') && usePlayer.setState({ playing: false, buffering: false, error: 'Audio failed to load. Check your connection.' }))
-  audio.addEventListener('loadedmetadata', () => usePlayer.setState({ dur: audio.duration }))
+  audio.addEventListener('loadedmetadata', () => isAudio() && usePlayer.setState({ dur: audio.duration }))
   audio.addEventListener('timeupdate', () => {
     const st = s()
+    if (st.mode !== 'audio') return
     usePlayer.setState({ pos: audio.currentTime })
     if (typeof st.sleepAt === 'number' && Date.now() >= st.sleepAt) { audio.pause(); usePlayer.setState({ sleepAt: null }) }
     const now = Date.now()
@@ -257,6 +305,7 @@ if (audio) {
   })
   audio.addEventListener('seeked', saveNow)
   audio.addEventListener('ended', () => {
+    if (!isAudio()) return
     saveNow()
     const st = s()
     if (st.sleepAt === 'end') { usePlayer.setState({ sleepAt: null }); return }
@@ -277,3 +326,14 @@ export function restoreLast() {
 }
 
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as any).__qc = { usePlayer }
+
+/** Where we are in the class on the podcast-audio timeline (what note timestamps use), in either mode. */
+export function currentAudioTime(): number {
+  const st = usePlayer.getState()
+  const e = ep(st.currentId)
+  if (st.mode === 'video') {
+    const vt = videoCtl?.time() ?? st.videoStart
+    return Math.max(0, e?.kind === 'both' ? vt - offsetFor(e) : vt)
+  }
+  return audio?.src ? audio.currentTime : st.pos
+}

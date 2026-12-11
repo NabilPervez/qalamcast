@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useData } from '../store/catalog'
 import { useProgress } from '../store/progress'
 import { usePlayer } from '../store/player'
+import { useLibrary } from '../store/library'
 import { CHANNEL_LABEL, SUPPORT, fmtDur, seriesProgress, shortName, yearRange } from '../lib'
 import { Avatar, Cover, Icon, PageHeader, Ring, SerifTitle } from '../components/ui'
 import { EpisodeRow, SeriesModeToggle } from '../components/player'
@@ -15,6 +16,8 @@ export default function SeriesPage() {
   const play = usePlayer((s) => s.play)
   const [desc, setDesc] = useState(false)
   const [menu, setMenu] = useState(false)
+  const fav = useLibrary((s) => !!s.series[decodeURIComponent(id)]?.fav)
+  const toggleFav = useLibrary((s) => s.toggleSeries)
   const series = data.series.get(decodeURIComponent(id))
   if (!series) return <div className="page"><PageHeader back /><p className="muted empty">Series not found. It may have been renamed.</p></div>
 
@@ -28,7 +31,8 @@ export default function SeriesPage() {
   return (
     <div className="page">
       <PageHeader back right={
-        <div className="menu-wrap">
+        <div className="menu-wrap head-actions">
+          <button className={`icon-btn fav-btn ${fav ? 'on' : ''}`} onClick={() => toggleFav(series.id)} aria-pressed={fav} aria-label={fav ? 'Remove series from favorites' : 'Favorite series'}><Icon name={fav ? 'heartFill' : 'heart'} /></button>
           <button className="icon-btn" onClick={() => setMenu(!menu)} aria-label="More"><Icon name="more" /></button>
           {menu && (
             <div className="menu" onClick={() => setMenu(false)}>

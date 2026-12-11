@@ -41,9 +41,17 @@ YouTube Data API ──► youtube-sync (scheduled, every 6h) ──► Netlify 
 
 Quota is about 2,300 of the 10,000 daily units (`search.list` is never used, and a test enforces this).
 
+## Library
+
+Four shelves: **In progress**, **To watch**, **Completed**, **Favorites**. Favorites are pinned in their own section at the top of every shelf. Every class row has a ⋯ menu (Favorite, Need to watch, Remove from In progress, Mark finished, Reset progress); series pages have a heart. Filter by Roots/Qalam and sort per shelf. Marks live in IndexedDB under `library` (`src/store/library.ts`).
+
+## Playback when minimized
+
+Classes with podcast audio keep playing when you minimize the app or turn the screen off: the podcast audio runs muted in sync with the video and is unmuted on the way out. Video-only classes dock in a small window when you tap ⌄, and pause if you leave the app (YouTube doesn't allow background play).
+
 ## Journal
 
-Tap **Note** on Now Playing to save a thought at the current moment, with optional tags (reminder, action, question, du'a). The Journal tab gathers every note by series and class; tap a timestamp to play from there. Notes stay on this device in IndexedDB (`src/store/notes.ts`) and are included in Settings → Export.
+Tap **Note** in Now Playing or the video to save a thought at the current moment, or switch to **Takeaway** for a whole-class summary. Star notes, tag them (presets or your own), tick off action items, nudge the time, copy, or delete with Undo. The Journal tab shows stats, a 15-week activity heatmap and tag bars, with By class / Timeline / Actions / Starred views, search, series and tag filters, and Markdown export. Notes stay on this device in IndexedDB (`src/store/notes.ts`); Settings → Export backup includes progress, notes, tags and library.
 
 ## Fixing a bad split or speaker
 All of this lives in `shared/config.ts`:

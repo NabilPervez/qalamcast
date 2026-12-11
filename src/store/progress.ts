@@ -12,6 +12,8 @@ export interface Settings {
   seriesMode: Record<string, 'audio' | 'video'>
   /** Per-episode audio↔video offset correction in seconds (from the Sync ±10s nudge). */
   videoOffsets: Record<string, number>
+  /** Pause the class while a note is being written, resume on save/cancel. */
+  pauseOnNote: boolean
 }
 
 interface State {
@@ -29,7 +31,7 @@ interface State {
   applyAliases: (aliases: Record<string, string>) => void
 }
 
-export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {}, includeVideoOnly: true, showShorts: false, preferVideo: {}, seriesMode: {}, videoOffsets: {} }
+export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {}, includeVideoOnly: true, showShorts: false, preferVideo: {}, seriesMode: {}, videoOffsets: {}, pauseOnNote: false }
 
 export const isComplete = (pos: number, dur: number) => dur > 0 && (pos >= dur * 0.95 || dur - pos < 60)
 

@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../store/catalog'
-import { usePlayer, registerVideo, saveVideoProgress, neighbor, offsetFor } from '../store/player'
+import { usePlayer, registerVideo, saveVideoProgress, neighbor, offsetFor, syncShadow, handoffToAudio } from '../store/player'
 import { useProgress } from '../store/progress'
 import { fmtTime, speakerNames } from '../lib'
 import { Icon } from './ui'
 import { EpisodeRow, SourceToggle } from './player'
+import { EpisodeNotes, LibraryPills, useComposer } from './notes'
 import type { Episode } from '../../shared/types'
 
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
@@ -38,13 +39,17 @@ function Player({ e, start }: { e: Episode; start: number }) {
     let timer: ReturnType<typeof setInterval> | undefined
     let disposed = false
     const save = () => { try { if (player?.getCurrentTime) saveVideoProgress(e, player.getCurrentTime(), player.getDuration() || e.video?.durationSec || 0) } catch { /* noop */ } }
-    // Screen off / app hidden: YouTube can't play in the background, so hand off to the podcast audio
-    // at the same point (when this class has it). Video-only classes just pause.
+    const isVideo = () => usePlayer.getState().mode === 'video'
+    const ytPlaying = () => { try { const s = player?.getPlayerState?.(); return s === 1 || s === 3 } catch { return false } }
+    const shadow = () => { try { if (player?.getCurrentTime) syncShadow(player.getCurrentTime(), ytPlaying()) } catch { /* noop */ } }
+    // Screen off / app minimized: YouTube can't play in the background, so the podcast audio (already running
+    // muted in sync, see syncShadow) is unmuted at the same point. Video-only classes have no audio and pause.
     const onVis = () => {
-      if (document.visibilityState !== 'hidden') return
+      if (document.visibilityState !== 'hidden' || !isVideo()) return
       save()
-      if (e.audioUrl && usePlayer.getState().playing && usePlayer.getState().mode === 'video') usePlayer.getState().listen()
-      else { try { player?.pauseVideo() } catch { /* noop */ } }
+      const wasPlaying = ytPlaying() || usePlayer.getState().playing
+      if (wasPlaying && e.audioUrl && handoffToAudio({ sheet: true })) return
+      try { player?.pauseVideo() } catch { /* noop */ }
     }
 
     loadApi().then((YT) => {
@@ -72,6 +77,9 @@ function Player({ e, start }: { e: Episode; start: number }) {
           },
           onStateChange: (ev: { data: number }) => {
             const S = YT.PlayerState
+            // After a handoff to audio, YouTube's own pause must not touch the audio player's state.
+            if (!isVideo()) return
+            shadow()
             if (ev.data === S.PLAYING) usePlayer.setState({ playing: true, buffering: false })
             else if (ev.data === S.BUFFERING) usePlayer.setState({ buffering: true })
             else if (ev.data === S.PAUSED) { usePlayer.setState({ playing: false }); save() }
@@ -87,7 +95,9 @@ function Player({ e, start }: { e: Episode; start: number }) {
         },
       })
       timer = setInterval(() => {
+        if (!isVideo()) return
         save()
+        shadow()
         const st = usePlayer.getState()
         if (typeof st.sleepAt === 'number' && Date.now() >= st.sleepAt) { player.pauseVideo(); usePlayer.setState({ sleepAt: null }) }
       }, 5000)
@@ -103,7 +113,7 @@ function Player({ e, start }: { e: Episode; start: number }) {
       save()
       registerVideo(null)
       try { player?.destroy() } catch { /* noop */ }
-      usePlayer.setState({ playing: false })
+      if (isVideo()) usePlayer.setState({ playing: false })
     }
     // Re-create only when the video changes; start is read once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,12 +138,14 @@ export default function VideoSheet() {
   const settings = useProgress((s) => s.settings)
   const updateSettings = useProgress((s) => s.updateSettings)
   const [panel, setPanel] = useState(false)
+  const composer = useComposer()
   const e = st.currentId ? data?.episodes.get(st.currentId) : undefined
+  const docked = st.videoDocked
   useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && st.openVideo(false)
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && !docked && !(ev.target as HTMLElement).closest?.('.note-editor') && st.openVideo(false)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [st])
+  }, [st, docked])
   if (!e?.video || !data || st.mode !== 'video' || !st.videoOpen) return null
   const series = data.series.get(e.seriesId)
   const program = data.programs.get(e.programId)
@@ -142,41 +154,55 @@ export default function VideoSheet() {
     updateSettings({ videoOffsets: { ...settings.videoOffsets, [e.id]: (settings.videoOffsets[e.id] ?? 0) + d } })
   }
 
+  // One tree for both layouts so the YouTube player is never torn down when docking.
   return (
-    <div className="sheet video-sheet" role="dialog" aria-label="Video">
-      <header className="page-header">
-        <button className="icon-btn" onClick={() => st.openVideo(false)} aria-label="Close video (pauses)"><Icon name="down" /></button>
-        <div className="eyebrow">Video</div>
-        <span />
-      </header>
+    <div className={docked ? 'video-dock' : 'sheet video-sheet'} role="dialog" aria-label="Video">
+      {!docked ? (
+        <header className="page-header">
+          <button className="icon-btn" onClick={() => st.openVideo(false)} aria-label={e.audioUrl ? 'Minimize (switches to audio)' : 'Minimize'}><Icon name="down" /></button>
+          <div className="eyebrow">Video</div>
+          <span />
+        </header>
+      ) : null}
       <Player key={e.video.id} e={e} start={st.videoStart} />
-      <div className="sheet-body video-body">
-        <div className="np-titles">
-          {series && <Link to={`/series/${encodeURIComponent(series.id)}`} onClick={() => st.openVideo(false)} className="eyebrow link">{program?.title} · {series.title}</Link>}
-          <h2 className="serif np-title">{e.title}</h2>
-          <div className="muted">{speakerNames(data, e.speakerIds)}</div>
+      {docked ? (
+        <div className="dock-bar">
+          <button className="dock-title" onClick={() => st.openVideo(true)}><span className="mini-title">{e.title}</span><span className="muted small">{series?.title}</span></button>
+          <button className="icon-btn sm" onClick={() => st.openVideo(true)} aria-label="Expand video"><Icon name="expand" size={18} /></button>
+          <button className="icon-btn sm" onClick={st.closeVideo} aria-label="Stop and close video"><Icon name="close" size={18} /></button>
         </div>
-        <SourceToggle e={e} />
-        <p className="muted small video-note">{e.audioUrl ? 'If the screen turns off, the podcast audio carries on from the same point.' : 'No podcast audio for this class yet, so it pauses when the screen turns off.'}</p>
-        <div className="pill-row">
-          <button className={`pill ${panel ? 'active' : ''}`} onClick={() => setPanel(!panel)}>{st.rate}×</button>
-          {e.kind === 'both' && (
-            <>
-              <button className="pill" onClick={() => { nudge(-10); st.skip(-10) }} aria-label="Sync back 10 seconds">Sync −10s</button>
-              <button className="pill" onClick={() => { nudge(10); st.skip(10) }} aria-label="Sync forward 10 seconds">Sync +10s</button>
-            </>
-          )}
-          <a className="pill" href={`https://www.youtube.com/watch?v=${e.video.id}`} target="_blank" rel="noreferrer">YouTube ↗</a>
-        </div>
-        {panel && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(false) }}>{r}×</button>)}</div>}
-        {e.kind === 'both' && <div className="muted small">Audio offset {fmtTime(offsetFor(e))}</div>}
-        {nxt && (
-          <div className="up-next">
-            <div className="eyebrow">Up next</div>
-            <EpisodeRow e={nxt} />
+      ) : (
+        <div className="sheet-body video-body">
+          <div className="np-titles">
+            {series && <Link to={`/series/${encodeURIComponent(series.id)}`} onClick={() => st.openVideo(false)} className="eyebrow link">{program?.title} · {series.title}</Link>}
+            <h2 className="serif np-title">{e.title}</h2>
+            <div className="muted">{speakerNames(data, e.speakerIds)}</div>
           </div>
-        )}
-      </div>
+          <SourceToggle e={e} />
+          <p className="muted small video-note">{e.audioUrl ? 'Minimize or turn the screen off and the podcast audio carries on from the same point.' : 'Minimize to keep watching in a small window while you browse. No podcast audio for this class yet, so it pauses if you leave the app.'}</p>
+          <div className="pill-row">
+            <button className={`pill ${composer.composing != null ? 'active' : ''}`} onClick={composer.toggle}><Icon name="note" size={14} /> Note</button>
+            <LibraryPills e={e} />
+            <button className={`pill ${panel ? 'active' : ''}`} onClick={() => setPanel(!panel)}>{st.rate}×</button>
+            {e.kind === 'both' && (
+              <>
+                <button className="pill" onClick={() => { nudge(-10); st.skip(-10) }} aria-label="Sync back 10 seconds">Sync −10s</button>
+                <button className="pill" onClick={() => { nudge(10); st.skip(10) }} aria-label="Sync forward 10 seconds">Sync +10s</button>
+              </>
+            )}
+            <a className="pill" href={`https://www.youtube.com/watch?v=${e.video.id}`} target="_blank" rel="noreferrer">YouTube ↗</a>
+          </div>
+          {panel && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(false) }}>{r}×</button>)}</div>}
+          {series && <EpisodeNotes e={e} series={series} composer={composer} />}
+          {e.kind === 'both' && <div className="muted small">Audio offset {fmtTime(offsetFor(e))}</div>}
+          {nxt && (
+            <div className="up-next">
+              <div className="eyebrow">Up next</div>
+              <EpisodeRow e={nxt} menu={false} />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

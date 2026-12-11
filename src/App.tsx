@@ -15,6 +15,7 @@ import Library from './pages/Library'
 import Search from './pages/Search'
 import Journal from './pages/Journal'
 import { useNotes } from './store/notes'
+import { useLibrary } from './store/library'
 import Settings from './pages/Settings'
 import Donate from './pages/Donate'
 
@@ -30,7 +31,7 @@ export default function App() {
   const { status, data, load } = useCatalog()
   const init = useProgress((s) => s.init)
   const ready = useProgress((s) => s.ready)
-  useEffect(() => { init(); load(); useNotes.getState().init() }, [init, load])
+  useEffect(() => { init(); load(); useNotes.getState().init(); useLibrary.getState().init() }, [init, load])
   useShortcuts()
   // YouTube: full catalog once per session (and again on catalog refresh).
   useEffect(() => { if (YT_ENABLED) useYouTube.getState().load() }, [])

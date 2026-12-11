@@ -19,3 +19,31 @@ describe('notes', () => {
     expect(g[1].episodes[0].notes.map((x) => x.t)).toEqual([10, 90])
   })
 })
+
+import { activity, byTime, groupByDay, noteStats, tagCounts, toMarkdown, dayKey } from '../src/store/notes'
+describe('journal helpers', () => {
+  const now = new Date('2026-12-11T15:00:00').getTime()
+  const D = 864e5
+  it('streak counts back from today (or yesterday)', () => {
+    const all = [n({ createdAt: now }), n({ createdAt: now - D }), n({ createdAt: now - 2 * D }), n({ createdAt: now - 5 * D })]
+    expect(noteStats(all, now).streak).toBe(3)
+    expect(noteStats(all.slice(1), now).streak).toBe(2)
+    expect(noteStats(all, now).week).toBe(4)
+  })
+  it('open actions, tags, takeaway first', () => {
+    const all = [n({ tags: ['action'], t: 50 }), n({ tags: ['action'], done: true }), n({ kind: 'summary', t: 0, tags: ['reminder'] })]
+    expect(noteStats(all, now).openActions).toBe(1)
+    expect(tagCounts(all)[0]).toEqual(['action', 2])
+    expect([...all].sort(byTime)[0].kind).toBe('summary')
+  })
+  it('activity ends this week and counts per day', () => {
+    const a = activity([n({ createdAt: now }), n({ createdAt: now })], 2, now)
+    expect(a).toHaveLength(14)
+    expect(a.find((d) => d.key === dayKey(now))!.count).toBe(2)
+  })
+  it('timeline and markdown', () => {
+    expect(groupByDay([n({ createdAt: now - D }), n({ createdAt: now })])[0].day).toBe(dayKey(now))
+    const md = toMarkdown(groupNotes([n({ t: 75, text: 'hi', tags: ['action'] })]))
+    expect(md).toContain('- [ ] `1:15` hi #action')
+  })
+})
