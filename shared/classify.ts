@@ -31,8 +31,9 @@ export function fixTypos(title: string): string {
 }
 
 export function seriesKey(title: string): string {
-  let k = normalize(title).split(':')[0]
+  let k = normalize(title).replace(/ﷺ/g, '').split(':')[0]
   for (const [re, to] of TYPOS) k = k.replace(re, to)
+  k = k.replace(/\bsurah[\s-]+(?:al|an|ar|as|at|ash|ad|az)[\s-]+/g, 'surah ')
   return k.replace(/[^a-z0-9]+/g, ' ').trim()
 }
 
@@ -88,8 +89,17 @@ export function resolveSpeaker(raw: string): ResolvedSpeaker {
   return { id: slugify(bare), name: raw.trim() }
 }
 
+const WORD_NUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }
+
 function cleanSeries(s: string): string {
-  const t = s.replace(/^[\s:|\-–—]+|[\s:|\-–—]+$/g, '').trim()
+  const t = s
+    .replace(/\s*ﷺ\s*/g, ' ')
+    .replace(/,\s*a study of .*$/i, '')
+    .replace(/\s*,?\s*(?:a lesson\s+)?for young professionals.*$/i, '')
+    .replace(/(?:,\s*session(?:\s+(?:one|two|three|four|five|six|seven|eight|nine|ten))?|\s+session\s+(?:one|two|three|four|five|six|seven|eight|nine|ten))$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s:|,\-–—]+|[\s:|,\-–—]+$/g, '')
+    .trim()
   return SERIES_RENAMES[normalize(t)] ?? t
 }
 
@@ -102,12 +112,21 @@ export function classify(rawTitle: string, feed: FeedConfig, publishedAt: string
   for (const p of PROGRAMS) {
     const prefix = p.prefixes.find((x) => norm.startsWith(x))
     if (!prefix) continue
-    const rest = title.slice(prefix.length).replace(/^[\s:|\-–]+/, '')
+    const rest = title.slice(prefix.length)
+      .replace(/^[\s:|,\-–]+/, '')
+      .replace(/^for young professionals\b\s*[-–:|,]?\s*/i, '')
+      // "Quran for Young Professionals - Surah Taha 1", "Community Quran Study of Surah Taha: …" → "Surah Taha …"
+      .replace(/^(?:community\s+)?quran(?:\s+study)?(?:\s+for young professionals)?(?:\s+of)?\s*[-–:]?\s*(?:study of\s+)?(?=\S)/i, '')
+      // verse references ("20:111-127", "verses 129 - 135") are not class numbers
+      .replace(/\s*\b\d{1,3}:\d{1,3}(?:\s*-\s*\d{1,3})?\b/g, '')
+      .replace(/,?\s*verses?\s+\d{1,3}(?:\s*-\s*\d{1,3})?/gi, '')
     const parts = rest.split('|').map((x) => x.trim()).filter(Boolean)
     let number: number | undefined
     const speakers: string[] = []
     const others: string[] = []
     for (const part of parts) {
+      const word = part.match(/^(.*?),?\s*session\s+(one|two|three|four|five|six|seven|eight|nine|ten)$/i)
+      if (word) { number = WORD_NUM[word[2].toLowerCase()]; others.push(word[1]); continue }
       const cls = part.match(CLASS_PART)
       const tail = part.match(/^(.*?)\s*[-–:]?\s*(?:class|session|part)\s*#?\s*(\d+)$/i) ?? part.match(/^(.*?)\s*#(\d+)$/)
       if (cls) number = Number(cls[1])
@@ -128,13 +147,22 @@ export function classify(rawTitle: string, feed: FeedConfig, publishedAt: string
         sub = cleanSeries(m[1])
       }
     }
+    // "The Messenger ﷺ - The final smile", "Purification of the Heart: Backbiting" → series + topic.
+    if (number === undefined && sub) {
+      const raw = others[0] ?? ''
+      const sp = raw.match(/^(.{3,60}?)\s*ﷺ?(?:\s+[-–]\s+|:\s+|,\s+(?=[a-z]))(.+)$/i)
+      if (sp && !/^\s*$/.test(sp[2])) {
+        const head = cleanSeries(sp[1])
+        if (head && !GENERIC_SUBS.has(normalize(head)) && !/^(surah|ayah)$/i.test(head)) { sub = head; subTitle = sp[2].trim() }
+      }
+    }
     if (!sub || GENERIC_SUBS.has(normalize(sub))) sub = 'Early Sessions'
     if (!speakers.length && p.defaultSpeaker) speakers.push(SPEAKERS.find((s) => s.id === p.defaultSpeaker)!.name)
     return {
       programId: p.id,
       seriesTitle: sub,
       number,
-      title: number !== undefined ? `Class ${number}${subTitle ? ` · ${subTitle}` : ''}` : others.slice(1).join(' · ') || sub,
+      title: number !== undefined ? `Class ${number}${subTitle ? ` · ${subTitle}` : ''}` : subTitle || others.slice(1).join(' · ') || sub,
       speakerNames: speakers,
       byRule: sub !== 'Early Sessions' || number !== undefined,
     }

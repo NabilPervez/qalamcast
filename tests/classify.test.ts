@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { classify, resolveSpeaker } from '../shared/classify'
+import { classify, resolveSpeaker, seriesKey } from '../shared/classify'
 import { buildCatalog, parseFeed } from '../shared/build'
 import { FEEDS } from '../shared/config'
 
@@ -104,5 +104,46 @@ describe('older Heartwork titles (number inside series name)', () => {
     const s = byTitle('Standalone Sessions')
     expect(s.episodeCount).toBe(2)
     expect(cat.episodes.filter((e) => e.seriesId === s.id).map((e) => e.title).sort()).toEqual(['Advice on Time Through Surah Asr', 'Arafah Session'])
+  })
+})
+
+describe('older Heartwork title formats (live feed, Dec 2026)', () => {
+  const hw = (t: string) => classify(t, f('heartwork'), d)
+  it('Messenger with ﷺ and a topic', () => {
+    expect(hw('Heartwork: The Messenger ﷺ - The final smile of the Prophet ﷺ')).toMatchObject({ seriesTitle: 'The Messenger', title: 'The final smile of the Prophet ﷺ' })
+    expect(hw('Heartwork, the Messenger ﷺ - Adiy ibn Hatim, the story of the leader who accepted the Prophet ﷺ').seriesTitle).toBe('the Messenger')
+    expect(hw('Heartwork, The Messenger ﷺ: The last tribe to accept, and the death of Abdullah b. Ubayy').seriesTitle).toBe('The Messenger')
+  })
+  it('for Young Professionals variants', () => {
+    for (const t of ['Heartwork for Young Professionals - the Messenger ﷺ, a study of the life of the Prophet Muhammad ﷺ.', 'Heartwork: The Messenger, a lesson for Young Professionals', 'Heartwork: The Messenger, for Young Professionals (Ages 22+)', 'Heartwork for Young Professionals: The Messenger', 'Heartwork: The Messenger for Young Professionals']) {
+      expect(seriesKey(hw(t).seriesTitle), t).toBe('the messenger')
+    }
+  })
+  it('Surah Taha variants group together', () => {
+    const cases: [string, number | undefined][] = [
+      ['Heartwork: Quran for Young Professionals - Surah Taha 1', 1],
+      ['Heartwork: Quran for Young Professionals - Study of Surah Taha 3', 3],
+      ['Heartwork: Quran Study for Young Professionals - Surah Taha 5', 5],
+      ['Heartwork - Quran Study: Surah Taha 8', 8],
+      ['Heartwork: Quran Study of Surah Taha - Musa’s engagement with Pharoah', undefined],
+      ['Heartwork - Community Quran Study of Surah Taha: Parting the sea or drowning in arrogance', undefined],
+      ['Heartwork for Young Professionals: Surah Taha', undefined],
+      ['Heartwork - Community Quran Study of Surah Taha 20:111-127', undefined],
+      ['Heartwork - Community Quran Study of Surah Taha: Conclusion, verses 129 - 135', undefined],
+    ]
+    for (const [t, n] of cases) {
+      const c = hw(t)
+      expect(seriesKey(c.seriesTitle), t).toBe('surah taha')
+      expect(c.number, t).toBe(n)
+    }
+  })
+  it('Purification topics and Surah al- variants', () => {
+    expect(hw('Heartwork: Purification of The Heart - Arrogance')).toMatchObject({ seriesTitle: 'Purification of The Heart', title: 'Arrogance' })
+    expect(hw('Heartwork - Purification of The Heart 1: The Essentials')).toMatchObject({ seriesTitle: 'Purification of The Heart', number: 1 })
+    expect(seriesKey(hw('Heartwork - Surah Al Baqarah 1 - Knowing that we don’t know').seriesTitle)).toBe(seriesKey(hw('Heartwork - Surah Baqarah 2').seriesTitle))
+    expect(seriesKey('Surah al Kahf')).toBe(seriesKey('Surah Kahf'))
+  })
+  it('Session words', () => {
+    expect(hw('Heartwork: The Virtues of Good Friendship, Session Two')).toMatchObject({ seriesTitle: 'The Virtues of Good Friendship', number: 2 })
   })
 })
