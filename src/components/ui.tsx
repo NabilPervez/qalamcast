@@ -61,6 +61,13 @@ export function SerifTitle({ text, as: Tag = 'h2', className }: { text: string; 
   return <Tag className={`serif ${className ?? ''}`}>{words.join(' ')} <em>{last}</em></Tag>
 }
 
+const SKIP = new Set(['the', 'a', 'an', 'of', 'from', 'and', 'to', 'in', 'on'])
+/** First letter of the first meaningful word, for the tiny list cover. */
+function monogram(t: string): string {
+  const w = t.split(/\s+/).find((x) => !SKIP.has(x.toLowerCase())) ?? t
+  return (w.match(/\p{L}/u)?.[0] ?? '·').toUpperCase()
+}
+
 export function coverStyle(hue: number): CSSProperties {
   return { '--h': hue } as CSSProperties
 }
@@ -71,19 +78,19 @@ export function Cover({ series, size = 'md', eyebrow = true }: { series: Series;
   const spk = series.speakerIds.map((id) => data.speakers.get(id)).filter(Boolean) as Speaker[]
   return (
     <div className={`cover cover-${size}`} style={coverStyle(series.hue)}>
-      <div className="cover-sun" />
       {eyebrow && size !== 'sm' && <div className="eyebrow">{program?.title ?? ''}</div>}
-      {size !== 'sm' && <SerifTitle text={series.title} as="h3" className="cover-title" />}
+      {size !== 'sm' ? <SerifTitle text={series.title} as="h3" className="cover-title" /> : <span className="cover-mono serif">{monogram(series.title)}</span>}
       {size === 'lg' && spk[0] && (
-        <div className="cover-spk"><Avatar name={spk[0].name} size={26} /><span>{shortName(spk[0].name)}{spk.length > 1 ? ` +${spk.length - 1}` : ''}</span></div>
+        <div className="cover-spk"><Avatar name={spk[0].name} photo={spk[0].photo} size={26} /><span>{shortName(spk[0].name)}{spk.length > 1 ? ` +${spk.length - 1}` : ''}</span></div>
       )}
       {size !== 'sm' && <div className="cover-foot"><b>{CHANNEL_LABEL[series.channel]}</b> / {program?.title}</div>}
     </div>
   )
 }
 
-export function Avatar({ name, size = 40, hue }: { name: string; size?: number; hue?: number }) {
+export function Avatar({ name, size = 40, hue, photo }: { name: string; size?: number; hue?: number; photo?: string }) {
   const h = hue ?? [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
+  if (photo) return <img className="avatar" src={photo} alt={name} width={size} height={size} loading="lazy" style={{ width: size, height: size, objectFit: 'cover' }} />
   return <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38, ...coverStyle(h) }}>{initials(name)}</span>
 }
 

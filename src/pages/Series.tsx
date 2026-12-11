@@ -48,7 +48,7 @@ export default function SeriesPage() {
           <div className="chips">
             {series.speakerIds.map((sid) => {
               const s = data.speakers.get(sid)
-              return s && <Link key={sid} to={`/speaker/${sid}`} className="chip"><Avatar name={s.name} size={22} />{shortName(s.name)}</Link>
+              return s && <Link key={sid} to={`/speaker/${sid}`} className="chip"><Avatar name={s.name} photo={s.photo} size={22} />{shortName(s.name)}</Link>
             })}
           </div>
           <div className="muted small">{yearRange(series)} · {eps.length} classes{total ? ` · ${fmtDur(total)}` : ''} · {series.status === 'ongoing' ? 'Ongoing' : 'Complete'}</div>

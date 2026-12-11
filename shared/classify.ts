@@ -80,11 +80,11 @@ export function splitSpeakers(part: string): string[] {
     .filter((p) => p.length > 1)
 }
 
-export interface ResolvedSpeaker { id: string; name: string }
+export interface ResolvedSpeaker { id: string; name: string; photo?: string }
 
 export function resolveSpeaker(raw: string): ResolvedSpeaker {
   const known = knownSpeaker(raw)
-  if (known) return { id: known.id, name: known.name }
+  if (known) return { id: known.id, name: known.name, ...(known.photo ? { photo: known.photo } : {}) }
   const bare = stripHonorific(raw)
   return { id: slugify(bare), name: raw.trim() }
 }

@@ -20,7 +20,7 @@ export default function SpeakerPage() {
     <div className="page">
       <PageHeader back />
       <div className="speaker-hero">
-        <Avatar name={speaker.name} size={88} />
+        <Avatar name={speaker.name} photo={speaker.photo} size={88} />
         <SerifTitle text={speaker.name} as="h1" className="series-h1" />
         <div className="muted small">{own.length} series · {total} classes</div>
       </div>

@@ -34,8 +34,9 @@ export const PROGRAMS: ProgramDef[] = [
   { id: 'qalam', channel: 'qalam', title: 'Qalam Podcast', prefixes: [] },
 ]
 
-/** Canonical speakers. Aliases are matched after normalize() and honorific stripping. */
-export const SPEAKERS: { id: string; name: string; aliases: string[] }[] = [
+/** Canonical speakers. `photo`: optional headshot URL or /speakers/<id>.jpg in public/ (initials show when unset).
+ *  Canonical speakers. Aliases are matched after normalize() and honorific stripping. */
+export const SPEAKERS: { id: string; name: string; aliases: string[]; photo?: string }[] = [
   { id: 'abdelrahman-murphy', name: 'Ustadh AbdelRahman Murphy', aliases: ['abdelrahman murphy', 'abdel rahman murphy', 'abdulrahman murphy', 'murphy', 'abdelrahman', 'abdel rahman'] },
   { id: 'abdulnasir-jangda', name: 'Shaykh AbdulNasir Jangda', aliases: ['abdulnasir jangda', 'abdul nasir jangda', 'jangda'] },
   { id: 'hussain-kamani', name: 'Mufti Hussain Kamani', aliases: ['hussain kamani', 'kamani'] },

@@ -50,7 +50,7 @@ export default function Browse() {
         <div className="speaker-grid">
           {speakers.map(({ s, series, eps }) => (
             <Link key={s.id} to={`/speaker/${s.id}`} className="speaker-card">
-              <Avatar name={s.name} size={64} />
+              <Avatar name={s.name} photo={s.photo} size={64} />
               <div className="speaker-name">{shortName(s.name)}</div>
               <div className="muted small">{series} series · {eps} classes</div>
             </Link>

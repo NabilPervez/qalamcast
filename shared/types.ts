@@ -3,6 +3,8 @@ export type ChannelId = 'roots' | 'qalam'
 export interface Speaker {
   id: string
   name: string
+  /** Optional headshot URL (set in SPEAKERS.photo). */
+  photo?: string
 }
 
 export interface Program {

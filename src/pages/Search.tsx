@@ -25,7 +25,7 @@ export default function Search() {
       <header className="home-head"><div><div className="eyebrow">Find a class</div><SerifTitle text="Search everything" as="h1" className="brand" /></div></header>
       <input className="search-input" type="search" placeholder="Series, speaker, surah…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
       {speakers.length > 0 && (
-        <div className="chips search-chips">{speakers.map((s) => <Link key={s.id} to={`/speaker/${s.id}`} className="chip"><Avatar name={s.name} size={22} />{shortName(s.name)}</Link>)}</div>
+        <div className="chips search-chips">{speakers.map((s) => <Link key={s.id} to={`/speaker/${s.id}`} className="chip"><Avatar name={s.name} photo={s.photo} size={22} />{shortName(s.name)}</Link>)}</div>
       )}
       {series.length > 0 && <div className="grid">{series.map((s) => <SeriesCard key={s.id} series={s} />)}</div>}
       {eps.length > 0 && <div className="list">{eps.map((e) => <EpisodeRow key={e.id} e={e} showSeries />)}</div>}
