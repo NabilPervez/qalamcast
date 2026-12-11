@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser'
 import { FEEDS, PROGRAMS, OVERRIDES, ONGOING_DAYS, type FeedConfig } from './config'
-import { classify, decode, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
+import { classify, decode, knownSpeaker, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
 import type { Catalog, Episode, Program, Series, Speaker } from './types'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', isArray: (name) => name === 'item' })
@@ -18,7 +18,14 @@ export function parseDuration(v: unknown): number {
   return s.split(':').map(Number).reduce((acc, n) => acc * 60 + (n || 0), 0)
 }
 
-export interface FeedItem { guid: string; title: string; pubDate: string; audioUrl: string; durationSec: number; link?: string }
+/** RSS <category> values + itunes:keywords. Qalam puts speaker names only here. */
+function feedTags(it: Record<string, any>): string[] {
+  const cats = ([] as unknown[]).concat(it.category ?? []).map(text)
+  const kw = text(it['itunes:keywords']).split(',')
+  return [...cats, ...kw].map((t) => decode(t).trim()).filter(Boolean)
+}
+
+export interface FeedItem { guid: string; title: string; pubDate: string; audioUrl: string; durationSec: number; link?: string; tags?: string[] }
 export interface ParsedFeed { feed: FeedConfig; image?: string; items: FeedItem[] }
 
 export function parseFeed(xml: string, feed: FeedConfig): ParsedFeed {
@@ -34,6 +41,7 @@ export function parseFeed(xml: string, feed: FeedConfig): ParsedFeed {
       audioUrl: it.enclosure?.['@url'] ?? '',
       durationSec: parseDuration(it['itunes:duration']),
       link: text(it.link) || undefined,
+      tags: feedTags(it),
     }))
     .filter((i: FeedItem) => i.audioUrl && i.title)
   return { feed, image, items }
@@ -68,6 +76,10 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
       if (seen.has(dedupe)) continue
       seen.add(dedupe)
 
+      // No speaker in the title → use known speakers named in the item's category/keyword tags.
+      if (!c.speakerNames.length && item.tags?.length) {
+        for (const t of item.tags) { const k = knownSpeaker(t); if (k && !c.speakerNames.includes(k.name)) c.speakerNames.push(k.name) }
+      }
       const spk = c.speakerNames.map(resolveSpeaker)
       spk.forEach((s) => { if (!speakers.has(s.id)) speakers.set(s.id, s) })
       const program = PROGRAMS.find((p) => p.id === c.programId) ?? PROGRAMS.find((p) => p.id === feed.defaultProgram)!

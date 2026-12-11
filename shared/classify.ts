@@ -62,7 +62,7 @@ function stripHonorific(name: string): string {
   return n
 }
 
-function knownSpeaker(part: string) {
+export function knownSpeaker(part: string) {
   const n = normalize(stripHonorific(part))
   return SPEAKERS.find((s) => s.aliases.some((a) => n === a || (a.includes(' ') && n.includes(a))))
 }
@@ -189,7 +189,17 @@ export function classify(rawTitle: string, feed: FeedConfig, publishedAt: string
     return { programId: feed.defaultProgram, seriesTitle: cleanSeries(named[1]), number: num ? Number(num[1]) : undefined, title: named[2], speakerNames: speakers, byRule: true }
   }
 
-  // 5. Fallback: bucket by year.
+  // 5. Dash-separated: "Khutbah – Staying sincere" → Khutbah; "The Sound Heart – Episode 3",
+  //    "A Glimpse Into the Afterlife – Night 2", "Isra wal Miraj – Part 1 – The Journey" → numbered series.
+  const dash = text.match(/^(.{3,60}?)\s*[–—]\s*(.+)$/) ?? text.match(/^(.{3,60}?)\s+-\s*(.+)$/)
+  if (dash) {
+    const head = cleanSeries(dash[1])
+    if (/^khutbah$/i.test(head)) return { programId: feed.defaultProgram, seriesTitle: 'Khutbah', title: dash[2], speakerNames: speakers, byRule: true }
+    const n = dash[2].match(/^(?:Part|Episode|EP|Night|Session)\s*\.?\s*(\d+)\s*(?:[-–:]\s*(.+))?$/i)
+    if (n) return { programId: feed.defaultProgram, seriesTitle: head, number: Number(n[1]), title: n[2] ?? dash[2], speakerNames: speakers, byRule: true }
+  }
+
+  // 6. Fallback: bucket by year.
   return { programId: feed.defaultProgram, seriesTitle: `Talks & Khutbahs ${year}`, title: text, speakerNames: speakers, byRule: false }
 }
 

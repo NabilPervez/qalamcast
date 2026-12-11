@@ -147,3 +147,38 @@ describe('older Heartwork title formats (live feed, Dec 2026)', () => {
     expect(hw('Heartwork: The Virtues of Good Friendship, Session Two')).toMatchObject({ seriesTitle: 'The Virtues of Good Friendship', number: 2 })
   })
 })
+
+describe('qalam catch-all fixes', () => {
+  const q = FEEDS.find((x) => x.id === 'qalam')!
+  const d = '2026-01-01T00:00:00.000Z'
+  it('routes "Khutbah – X" into Khutbah', () => {
+    const c = classify('Khutbah – Staying sincere', q, d)
+    expect(c.seriesTitle).toBe('Khutbah'); expect(c.title).toBe('Staying sincere')
+  })
+  it('splits numbered dash series', () => {
+    expect(classify('The Sound Heart – Episode 3', q, d)).toMatchObject({ seriesTitle: 'The Sound Heart', number: 3 })
+    expect(classify('A Glimpse Into the Afterlife – Night 2', q, d)).toMatchObject({ seriesTitle: 'A Glimpse Into the Afterlife', number: 2 })
+    expect(classify('Isra wal Miraj – Part 2 – The Journey', q, d)).toMatchObject({ seriesTitle: 'Isra wal Miraj', number: 2, title: 'The Journey' })
+    expect(classify('Dhul Hijjah -The Journey of Devotion – Part 1', q, d).byRule).toBe(true)
+  })
+  it('leaves one-off talks in the yearly bucket', () => {
+    expect(classify('Virtues of Arafah', q, d).seriesTitle).toBe('Talks & Khutbahs 2026')
+  })
+  it('bare AbdelRahman and Ust prefix resolve to canonical speakers', () => {
+    expect(resolveSpeaker('Ustadh AbdelRahman').id).toBe('abdelrahman-murphy')
+    expect(resolveSpeaker('Ust Khadeejah Bari').name).toBe('Ustadha Khadeejah Bari')
+  })
+  it('reads speakers from RSS category/keyword tags', () => {
+    const xml = `<rss><channel><item><title>The Tafsīr Podcast: EP 90 – Surah Al-Baqarah</title><guid>g1</guid><pubDate>${d}</pubDate><enclosure url="a.mp3"/><category>Qalam Institute</category><category>Abdul Nasir Jangda</category><itunes:keywords>tafsir, imam adam anwar</itunes:keywords></item></channel></rss>`
+    const cat = buildCatalog([parseFeed(xml, q)])
+    expect(cat.episodes[0].speakerIds).toEqual(['abdulnasir-jangda', 'adam-anwar'])
+  })
+})
+
+describe('qalam overrides', () => {
+  it('files topic-titled Beloved talks under The Beloved', () => {
+    const q = FEEDS.find((x) => x.id === 'qalam')!
+    const xml = `<rss><channel><item><title>The Beloved – The Prophet PBUH as a guide</title><guid>b1</guid><pubDate>2026-01-01T00:00:00Z</pubDate><enclosure url="b.mp3"/></item><item><title>The Beloved – Part 1</title><guid>b2</guid><pubDate>2026-01-02T00:00:00Z</pubDate><enclosure url="c.mp3"/></item></channel></rss>`
+    expect(buildCatalog([parseFeed(xml, q)]).series[0].title).toBe('The Beloved')
+  })
+})

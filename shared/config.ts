@@ -45,13 +45,27 @@ export const SPEAKERS: { id: string; name: string; aliases: string[] }[] = [
   { id: 'ahmed-billoo', name: 'Shaykh Ahmed Billoo', aliases: ['ahmed billoo', 'billoo'] },
   { id: 'naeem-baig', name: 'Ustadh Naeem Baig', aliases: ['naeem baig'] },
   { id: 'suhaib-webb', name: 'Imam Suhaib Webb', aliases: ['suhaib webb'] },
+  { id: 'adam-anwar', name: 'Imam Adam Anwar', aliases: ['adam anwar'] },
+  { id: 'muntasir-zaman', name: 'Mufti Muntasir Zaman', aliases: ['muntasir zaman'] },
+  { id: 'omar-hedroug', name: 'Shaykh Omar Hedroug', aliases: ['omar hedroug'] },
+  { id: 'noman-hussain', name: 'Noman Hussain', aliases: ['noman hussain'] },
+  { id: 'khadeejah-bari', name: 'Ustadha Khadeejah Bari', aliases: ['khadeejah bari', 'khadijah bari'] },
+  { id: 'samrina-qureshi', name: 'Ustadha Samrina Qureshi', aliases: ['samrina qureshi'] },
+  { id: 'rabbia-razzaque', name: 'Ustadha Rabbia Razzaque', aliases: ['rabbia razzaque', 'rabia razzaque'] },
+  { id: 'zara-huda', name: 'Ustadha Zara Huda', aliases: ['zara huda'] },
+  { id: 'ameen-almallah', name: 'Ustadh Ameen Almallah', aliases: ['ameen almallah', 'ameen al mallah'] },
 ]
 
 /** Manual fixes, keyed by normalized raw title. */
-export const OVERRIDES: Record<string, { hide?: boolean; series?: string; program?: string }> = {}
+export const OVERRIDES: Record<string, { hide?: boolean; series?: string; program?: string }> = {
+  'the beloved - the prophet pbuh as a community member': { series: 'The Beloved' },
+  'the beloved - the prophet pbuh as a family member': { series: 'The Beloved' },
+  'the beloved - the prophet pbuh as a guide': { series: 'The Beloved' },
+}
 
 export const SERIES_RENAMES: Record<string, string> = {
   'reflecting on reality - lessons from surah qaf': 'Reflecting on Reality: Surah Qaf',
+  'dhul hijjah -the journey of devotion': 'Dhul Hijjah: The Journey of Devotion',
   'treasury of imam al-ghazali': 'Treasury of Imam al-Ghazālī',
 }
 
