@@ -36,7 +36,7 @@ export const PROGRAMS: ProgramDef[] = [
 
 /** Canonical speakers. Aliases are matched after normalize() and honorific stripping. */
 export const SPEAKERS: { id: string; name: string; aliases: string[] }[] = [
-  { id: 'abdelrahman-murphy', name: 'Ustadh AbdelRahman Murphy', aliases: ['abdelrahman murphy', 'abdel rahman murphy', 'abdulrahman murphy', 'murphy'] },
+  { id: 'abdelrahman-murphy', name: 'Ustadh AbdelRahman Murphy', aliases: ['abdelrahman murphy', 'abdel rahman murphy', 'abdulrahman murphy', 'murphy', 'abdelrahman', 'abdel rahman'] },
   { id: 'abdulnasir-jangda', name: 'Shaykh AbdulNasir Jangda', aliases: ['abdulnasir jangda', 'abdul nasir jangda', 'jangda'] },
   { id: 'hussain-kamani', name: 'Mufti Hussain Kamani', aliases: ['hussain kamani', 'kamani'] },
   { id: 'fatima-lette', name: 'Ustadha Fatima Lette', aliases: ['fatima lette', 'lette'] },
