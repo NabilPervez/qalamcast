@@ -8,6 +8,8 @@ export interface Settings {
   includeVideoOnly: boolean; showShorts: boolean
   /** Per-program "Prefer video when available". Default off everywhere so background audio keeps working. */
   preferVideo: Record<string, boolean>
+  /** Per-series Audio/Video choice from the series page toggle. Overrides preferVideo. */
+  seriesMode: Record<string, 'audio' | 'video'>
   /** Per-episode audio↔video offset correction in seconds (from the Sync ±10s nudge). */
   videoOffsets: Record<string, number>
 }
@@ -27,7 +29,7 @@ interface State {
   applyAliases: (aliases: Record<string, string>) => void
 }
 
-export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {}, includeVideoOnly: true, showShorts: false, preferVideo: {}, videoOffsets: {} }
+export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {}, includeVideoOnly: true, showShorts: false, preferVideo: {}, seriesMode: {}, videoOffsets: {} }
 
 export const isComplete = (pos: number, dur: number) => dur > 0 && (pos >= dur * 0.95 || dur - pos < 60)
 

@@ -102,6 +102,7 @@ export function NowPlaying() {
       </header>
       <div className="sheet-body">
         <Cover series={series} size="lg" />
+        <SourceToggle e={e} />
         <div className="np-titles">
           <Link to={`/series/${encodeURIComponent(series.id)}`} onClick={() => st.openSheet(false)} className="eyebrow link">{program?.title} · {series.title}</Link>
           <h2 className="serif np-title">{e.title}</h2>
@@ -126,7 +127,6 @@ export function NowPlaying() {
         <div className="pill-row">
           <button className={`pill ${panel === 'speed' ? 'active' : ''}`} onClick={() => setPanel(panel === 'speed' ? null : 'speed')}>{st.rate}×</button>
           <button className={`pill ${panel === 'sleep' || st.sleepAt ? 'active' : ''}`} onClick={() => setPanel(panel === 'sleep' ? null : 'sleep')}><Icon name="moon" size={14} /> {sleepLabel}</button>
-          {e.video && <button className="pill active" onClick={st.watch}><Icon name="video" size={14} /> Watch</button>}
           {e.link && <a className="pill" href={e.link} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
         {panel === 'speed' && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(null) }}>{r}×</button>)}</div>}
@@ -143,6 +143,45 @@ export function NowPlaying() {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Audio | Video switch for the episode that's playing. Unavailable sides are disabled with a reason. */
+export function SourceToggle({ e }: { e: Episode }) {
+  const { mode, watch, listen } = usePlayer()
+  const hasAudio = !!e.audioUrl, hasVideo = !!e.video
+  if (!hasAudio && !hasVideo) return null
+  return (
+    <div className="seg" role="group" aria-label="Audio or video">
+      <button className={mode === 'audio' ? 'on' : ''} disabled={!hasAudio} aria-pressed={mode === 'audio'} onClick={() => mode !== 'audio' && listen()} title={hasAudio ? 'Listen (keeps playing with the screen off)' : 'No podcast audio for this class yet'}>
+        <Icon name="headphones" size={15} /> Audio
+      </button>
+      <button className={mode === 'video' ? 'on' : ''} disabled={!hasVideo} aria-pressed={mode === 'video'} onClick={() => mode !== 'video' && watch()} title={hasVideo ? 'Watch on YouTube player' : 'No video for this class'}>
+        <Icon name="video" size={15} /> Video
+      </button>
+    </div>
+  )
+}
+
+/** Series page: choose whether this series plays as audio or video by default. */
+export function SeriesModeToggle({ seriesId }: { seriesId: string }) {
+  const data = useData()!
+  const settings = useProgress((s) => s.settings)
+  const update = useProgress((s) => s.updateSettings)
+  const eps = data.bySeries.get(seriesId) ?? []
+  const withVideo = eps.filter((x) => x.video).length
+  if (!withVideo) return null
+  const anyEp = eps[0]
+  const cur = settings.seriesMode[seriesId] ?? (settings.preferVideo[anyEp.programId] ? 'video' : 'audio')
+  const set = (m: 'audio' | 'video') => update({ seriesMode: { ...settings.seriesMode, [seriesId]: m } })
+  return (
+    <div className="series-mode">
+      <div className="seg" role="group" aria-label="Play this series as">
+        <button className={cur === 'audio' ? 'on' : ''} aria-pressed={cur === 'audio'} onClick={() => set('audio')}><Icon name="headphones" size={15} /> Audio</button>
+        <button className={cur === 'video' ? 'on' : ''} aria-pressed={cur === 'video'} onClick={() => set('video')}><Icon name="video" size={15} /> Video</button>
+      </div>
+      <span className="muted small">{withVideo}/{eps.length} classes have video{cur === 'video' ? ' · audio takes over when the screen is off' : ''}</span>
     </div>
   )
 }

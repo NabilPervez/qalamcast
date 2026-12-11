@@ -5,7 +5,7 @@ import { useProgress } from '../store/progress'
 import { usePlayer } from '../store/player'
 import { CHANNEL_LABEL, SUPPORT, fmtDur, seriesProgress, shortName, yearRange } from '../lib'
 import { Avatar, Cover, Icon, PageHeader, Ring, SerifTitle } from '../components/ui'
-import { EpisodeRow } from '../components/player'
+import { EpisodeRow, SeriesModeToggle } from '../components/player'
 import { LiveStrip } from '../components/Live'
 
 export default function SeriesPage() {
@@ -61,6 +61,8 @@ export default function SeriesPage() {
         <button className="btn-primary" onClick={() => play((sp.nextUp ?? eps[0]).id)}><Icon name="play" size={18} /> {startLabel}</button>
         <Ring value={sp.total ? sp.done / sp.total : 0} size={52} label={<small>{sp.done}/{sp.total}</small>} />
       </div>
+
+      <SeriesModeToggle seriesId={series.id} />
 
       <div className="list-head">
         <span className="eyebrow">Classes</span>

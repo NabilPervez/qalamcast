@@ -73,7 +73,7 @@ Netlify builds from `main` using `netlify.toml` (`npm run build` → `dist`, fun
 | `VITE_YT_ENABLED` | Builds (optional) | Set to `false` to hide all YouTube features. |
  To force a fresh catalog, clear the CDN cache from the Netlify UI. Otherwise it refreshes every 30 minutes on its own.
 
-For the daily snapshot Action, set the repo variable `SITE_URL` to the live URL.
+The daily snapshot Action reads from https://qalamcast.netlify.app (override with the repo variable `SITE_URL`). Run it once from the Actions tab to seed `data/catalog.json`.
 
 ## Docs
 [PRD.md](PRD.md) · [SPRINTS.md](SPRINTS.md) (plan, Definition of Done, deviations) · [AGENTS.md](AGENTS.md) (rules for AI agents)

@@ -1,5 +1,5 @@
 # Daily: save the live catalog into data/catalog.json so classification changes are diffable in git
-# and the app has a bundled fallback. Set repo variable SITE_URL (e.g. https://qalam-cast.netlify.app).
+# and the app has a bundled fallback. Set repo variable SITE_URL (e.g. https://qalamcast.netlify.app).
 name: Catalog snapshot
 on:
   schedule: [{ cron: '17 11 * * *' }] # 5:17 AM Central (CST)
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch catalog
         run: |
-          curl -fsSL "${{ vars.SITE_URL || 'https://qalam-cast.netlify.app' }}/api/catalog" -o /tmp/catalog.json
+          curl -fsSL "${{ vars.SITE_URL || 'https://qalamcast.netlify.app' }}/api/catalog" -o /tmp/catalog.json
           node -e "const fs=require('fs'); const c=require('/tmp/catalog.json'); if(!c.episodes?.length) process.exit(1); let old={}; try{old=JSON.parse(fs.readFileSync('data/catalog.json','utf8'))}catch{}; if(old.version!==c.version) fs.writeFileSync('data/catalog.json', JSON.stringify(c, null, 1))"
       - name: Commit if changed
         run: |

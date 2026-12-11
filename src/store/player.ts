@@ -9,6 +9,21 @@ export interface VideoCtl { time: () => number; pause: () => void; play: () => v
 let videoCtl: VideoCtl | null = null
 export function registerVideo(ctl: VideoCtl | null) { videoCtl = ctl }
 
+/** Audio or video for an episode with both: series toggle, then per-program preference, then audio. */
+export function preferredMode(e: Episode): 'audio' | 'video' {
+  const st = useProgress.getState().settings
+  return st.seriesMode[e.seriesId] ?? (st.preferVideo[e.programId] ? 'video' : 'audio')
+}
+
+/** iOS/Android only allow audio.play() without a tap if the element was started by a tap before.
+ *  Called from the tap that opens a video, so audio can take over later when the screen turns off. */
+function primeAudio(url: string) {
+  if (!audio || !url) return
+  if (audio.src !== url) { audio.src = url; audio.load() }
+  audio.muted = true
+  audio.play().then(() => { audio.pause(); audio.muted = false }).catch(() => { audio.muted = false })
+}
+
 /** Seconds the YouTube version runs ahead of the podcast audio for this episode (estimate + user nudge). */
 export function offsetFor(e: Episode): number {
   return Math.max(0, videoOffset(e) + (useProgress.getState().settings.videoOffsets[e.id] ?? 0))
@@ -81,7 +96,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   play: (id) => {
     const e = ep(id)
     if (!e) return
-    const prefer = e.kind === 'both' && useProgress.getState().settings.preferVideo[e.programId]
+    const prefer = e.kind === 'both' && preferredMode(e) === 'video'
     if (e.kind === 'video' || !e.audioUrl || prefer) {
       if (get().currentId === id && get().mode === 'video') { set({ videoOpen: true }); videoCtl?.play(); return }
       saveNow()
@@ -91,7 +106,9 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       const audioPos = p && !p.done ? Math.max(0, p.pos - 5) : 0
       const start = isLive ? 0 : e.kind === 'both' ? audioPos + offsetFor(e) : audioPos
       const rate = useProgress.getState().settings.seriesSpeed[e.seriesId] ?? useProgress.getState().settings.speed
-      audio.removeAttribute('src')
+      set({ mode: 'video' })
+      if (e.audioUrl) primeAudio(e.audioUrl)
+      else audio.removeAttribute('src')
       set({ currentId: id, mode: 'video', videoOpen: true, sheetOpen: false, videoStart: start, pos: audioPos, dur: e.durationSec || e.video?.durationSec || 0, rate, error: null, playing: false, buffering: false })
       localStorage.setItem('qc:last', id)
       return
@@ -155,14 +172,16 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     saveNow()
     audio.pause()
     set({ mode: 'video', videoOpen: true, sheetOpen: false, videoStart: at + offsetFor(e), playing: false })
+    primeAudio(e.audioUrl)
   },
   listen: () => {
     const e = ep(get().currentId)
     if (!e?.audioUrl) return
+    audio.muted = false
     const vt = videoCtl?.time() ?? get().videoStart
     videoCtl?.pause()
     const at = Math.max(0, vt - offsetFor(e))
-    set({ mode: 'audio', videoOpen: false })
+    set({ mode: 'audio', videoOpen: false, sheetOpen: true, pos: at })
     const resume = () => { audio.currentTime = at; audio.play().catch(() => {}) }
     if (audio.src && audio.src === e.audioUrl) return resume()
     audio.src = e.audioUrl
@@ -257,3 +276,5 @@ export function restoreLast() {
   const video = e.kind === 'video' || !e.audioUrl
   usePlayer.setState({ currentId: e.id, pos: p?.pos ?? 0, dur: p?.dur || e.durationSec, ...(video ? { mode: 'video' as const, videoStart: p && !p.done ? p.pos : 0 } : {}) })
 }
+
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as any).__qc = { usePlayer }

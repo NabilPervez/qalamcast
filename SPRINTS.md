@@ -17,6 +17,7 @@
 - Offline catalog fallback from IndexedDB
 - Manifest and icons, README, Netlify site
 - **DoD:** The deployed site loads the live catalog, new episodes appear within 30 minutes or less, the app installs as a PWA, and the README is complete.
+- **Status (10 Dec 2026):** ✅ Netlify site `qalamcast` is linked to `main` and serving the live catalog. ✅ Installed and in use on Android. ✅ Live classification reviewed: fixed the older Heartwork title formats ("The Messenger ﷺ - topic", "for Young Professionals", four Surah Taha spellings, "Surah al Kahf" vs "Surah Kahf", "Session Two") that had pushed ~34 Messenger classes into Standalone Sessions; tests added. ✅ Snapshot Action pointed at the right site (it was fetching the empty `qalam-cast` project). Still yours: repo is public (switch to private in GitHub if you want), delete the unused `qalam-cast` Netlify project.
 
 ## Sprint 3: YouTube data (docs/PRD-youtube.md)
 - `shared/youtube.ts` (playlists → items → video details, live state, playlist exclusions), `/api/youtube` + scheduled `youtube-sync` storing results in Netlify Blobs
@@ -34,6 +35,12 @@
 - Home LIVE banner + Upcoming cards (countdown, Add to calendar .ics), same strip on series pages, LIVE/SOON pills in lists
 - Replay → audio merge through series + class number, progress moved by alias
 - **DoD:** Replay merges with the podcast episode without losing progress ✅ (test). A real stream shows LIVE within 2 minutes: ⏳ verify during the next Heartwork stream.
+
+## Sprint 6 (follow-up, 10 Dec 2026): Audio/Video toggle and screen-off handoff
+- Audio | Video toggle in Now Playing and the video sheet; per-series "Play as Audio/Video" toggle on series pages (overrides the per-program Prefer video setting)
+- Screen off or app hidden while a video plays: the podcast audio takes over at the same point (offset applied) and keeps going on the lock screen. Audio is "primed" from the tap that opens the video so the browser allows it to start later without a tap. Video-only classes still pause (YouTube rules).
+- Matching fix: exact matches run for every video before any fuzzy match, and fuzzy matches can't pair different class numbers (fixes Treasury Class 1/2 showing as video-only).
+- **DoD:** 35 tests green, build green, toggle + handoff verified in a headless browser. ⏳ Verify on phone with the screen off.
 
 ## Deviations from PRD v0.2
 1. **Catalog freshness.** PRD: a scheduled function triggers a build hook, and a GitHub Action commits the catalog. Built: an on-demand `/api/catalog` function with a 30-minute CDN cache, plus a daily GitHub Action that commits `data/catalog.json` as a snapshot. Reason: this session can't reach the Netlify or GitHub APIs to create build hooks, and this design is simpler and always fresh. The committed snapshot keeps the diffable history from O5.

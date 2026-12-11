@@ -7,7 +7,7 @@ import { usePlayer, registerVideo, saveVideoProgress, neighbor, offsetFor } from
 import { useProgress } from '../store/progress'
 import { fmtTime, speakerNames } from '../lib'
 import { Icon } from './ui'
-import { EpisodeRow } from './player'
+import { EpisodeRow, SourceToggle } from './player'
 import type { Episode } from '../../shared/types'
 
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
@@ -48,7 +48,14 @@ function Player({ e, start }: { e: Episode; start: number }) {
     let timer: ReturnType<typeof setInterval> | undefined
     let disposed = false
     const save = () => { try { if (player?.getCurrentTime) saveVideoProgress(e, player.getCurrentTime(), player.getDuration() || e.video?.durationSec || 0) } catch { /* noop */ } }
-    const onVis = () => { if (document.visibilityState === 'hidden') { try { player?.pauseVideo() } catch { /* noop */ } save() } }
+    // Screen off / app hidden: YouTube can't play in the background, so hand off to the podcast audio
+    // at the same point (when this class has it). Video-only classes just pause.
+    const onVis = () => {
+      if (document.visibilityState !== 'hidden') return
+      save()
+      if (e.audioUrl && usePlayer.getState().playing && usePlayer.getState().mode === 'video') usePlayer.getState().listen()
+      else { try { player?.pauseVideo() } catch { /* noop */ } }
+    }
 
     loadApi().then((YT) => {
       if (disposed || !host.current) return
@@ -96,11 +103,13 @@ function Player({ e, start }: { e: Episode; start: number }) {
       }, 5000)
     }).catch((x) => setErr((x as Error).message))
     document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('pagehide', onVis)
 
     return () => {
       disposed = true
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('pagehide', onVis)
       save()
       registerVideo(null)
       try { player?.destroy() } catch { /* noop */ }
@@ -159,9 +168,9 @@ export default function VideoSheet() {
           <div className="muted">{speakerNames(data, e.speakerIds)}</div>
           {live === 'upcoming' && e.live?.startsAt && <div className="muted small"><Countdown at={e.live.startsAt} /></div>}
         </div>
-        <p className="muted small video-note">Video plays only while the app is open. {e.audioUrl ? 'Switch to Listen for background and lock-screen audio.' : 'Audio-only arrives when the podcast episode is published.'}</p>
+        <SourceToggle e={e} />
+        <p className="muted small video-note">{e.audioUrl ? 'If the screen turns off, the podcast audio carries on from the same point.' : 'No podcast audio for this class yet, so it pauses when the screen turns off.'}</p>
         <div className="pill-row">
-          {e.audioUrl && <button className="pill active" onClick={st.listen}><Icon name="headphones" size={14} /> Listen</button>}
           {!live || live === 'replay' ? <button className={`pill ${panel ? 'active' : ''}`} onClick={() => setPanel(!panel)}>{st.rate}×</button> : null}
           {e.kind === 'both' && (
             <>

@@ -239,5 +239,13 @@ input, select { font: inherit; color: inherit; }
 .upcoming-meta .pill-row { justify-content: flex-start; margin-top: 4px; }
 .setting.col { flex-direction: column; align-items: flex-start; gap: 10px; }
 .setting.col .pill-row { justify-content: flex-start; flex-wrap: wrap; }
-.video-err .btn-primary { padding: 10px 18px; min-height: 0; }
+.video-err .btn-primary { flex: none; padding: 10px 18px; min-height: 0; }
 .upcoming-card img[data-broken], .mini-thumb[data-broken] { visibility: hidden; }
+
+/* Audio | Video segmented toggle */
+.seg { display: inline-flex; align-self: center; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(244, 237, 227, 0.08); border: 1px solid var(--line); }
+.seg button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); min-height: 36px; }
+.seg button.on { background: var(--cream); color: var(--ink); }
+.seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+.series-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 14px; }
+.series-mode .seg { align-self: flex-start; }
