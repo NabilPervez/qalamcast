@@ -63,3 +63,13 @@ describe('buildCatalog', () => {
     expect(cat.programs.find((p) => p.id === 'heartwork')?.artwork).toBe('https://img/h.jpg')
   })
 })
+
+describe('fetchCatalog', () => {
+  it('survives a failing feed and reports it', async () => {
+    const { fetchCatalog } = await import('../shared/build')
+    const fake = (async (url: string) => (url.includes('heartwork') ? new Response(xml) : new Response('nope', { status: 500 }))) as typeof fetch
+    const cat = await fetchCatalog(fake)
+    expect(cat.episodes).toHaveLength(2)
+    expect(cat.errors).toHaveLength(4)
+  })
+})

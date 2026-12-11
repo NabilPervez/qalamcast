@@ -1,0 +1,22 @@
+# Daily: save the live catalog into data/catalog.json so classification changes are diffable in git
+# and the app has a bundled fallback. Set repo variable SITE_URL (e.g. https://qalam-cast.netlify.app).
+name: Catalog snapshot
+on:
+  schedule: [{ cron: '17 11 * * *' }] # 5:17 AM Central (CST)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch catalog
+        run: |
+          curl -fsSL "${{ vars.SITE_URL || 'https://qalam-cast.netlify.app' }}/api/catalog" -o /tmp/catalog.json
+          node -e "const fs=require('fs'); const c=require('/tmp/catalog.json'); if(!c.episodes?.length) process.exit(1); let old={}; try{old=JSON.parse(fs.readFileSync('data/catalog.json','utf8'))}catch{}; if(old.version!==c.version) fs.writeFileSync('data/catalog.json', JSON.stringify(c, null, 1))"
+      - name: Commit if changed
+        run: |
+          git config user.name "qalam-cast-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/catalog.json
+          git diff --cached --quiet || (git commit -m "chore: catalog snapshot [skip netlify]" && git push)
