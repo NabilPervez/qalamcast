@@ -93,6 +93,8 @@ export function NowPlaying() {
   const pos = scrub ?? st.pos
   const sleepLabel = st.sleepAt === 'end' ? 'End of class' : typeof st.sleepAt === 'number' ? `${Math.max(1, Math.round((st.sleepAt - Date.now()) / 60000))}m` : 'Sleep'
   return (
+    <>
+    <div className="sheet-scrim" onClick={() => st.openSheet(false)} aria-hidden />
     <div className="sheet" role="dialog" aria-label="Now playing">
       <div className="sheet-bg" style={{ '--h': series.hue } as React.CSSProperties} />
       <header className="page-header">
@@ -144,6 +146,7 @@ export function NowPlaying() {
         )}
       </div>
     </div>
+    </>
   )
 }
 

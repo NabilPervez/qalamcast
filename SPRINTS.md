@@ -50,6 +50,15 @@
 - Export progress no longer revokes the download URL before Safari starts the download.
 - **DoD:** 42 tests green, typecheck + build green. ⏳ Verify on phone that Home no longer shows the Upcoming card.
 
+## Sprint 8 (11 Dec 2026): Responsive shell (phone / tablet / desktop)
+- Phone (<768px): unchanged pattern, with bottom tabs and the mini player.
+- Tablet (768–1199px): left icon rail (Home, Browse, Library, Search, Settings) and a full-width player bar with prev, −15, play, +30, next, a scrubber with times, speed and an expand button. Grids go to 3–4 columns.
+- Desktop (≥1200px): 248px sidebar with the brand, nav and a "Your series" list with progress, the same player bar, and 4–5 column grids with content capped at 1080–1240px.
+- Now Playing opens as a right-hand drawer at ≥768px (with a scrim, Esc or click to close) so browsing stays visible. Video stays full screen.
+- Keyboard shortcuts: Space play/pause, ←/→ skip, Shift+←/→ previous/next class.
+- Fixes: the large-cover CSS selector typo (`.cover-sm .cover-lg`), the page-header ⋯ button landing in the middle column, and the Play button stretching edge to edge on wide screens.
+- **DoD:** typecheck, 42 tests and build all green. Screenshots checked at 375, 820 and 1440px. ⏳ Check on a real iPad and in an installed desktop PWA.
+
 ## Deviations from PRD v0.2
 1. **Catalog freshness.** PRD: a scheduled function triggers a build hook, and a GitHub Action commits the catalog. Built: an on-demand `/api/catalog` function with a 30-minute CDN cache, plus a daily GitHub Action that commits `data/catalog.json` as a snapshot. Reason: this session can't reach the Netlify or GitHub APIs to create build hooks, and this design is simpler and always fresh. The committed snapshot keeps the diffable history from O5.
 2. **Repo.** I used the existing empty repo `NabilPervez/qalamcast` instead of a new `qalam-cast` repo. Reason: I can't create repos from this session. Note that the repo is **public**, so switch it to private in GitHub settings if you want.
@@ -59,3 +68,4 @@
 6. **Mini-player during video (Sprint 4).** The YouTube player can't shrink below 200×200 or hide, so closing the video sheet pauses the video; the mini-player shows the thumbnail with "tap to resume" instead of playing on.
 7. **Live streams removed (11 Dec 2026).** PRD-youtube Sprint 5 (LIVE banner, Upcoming cards, `/api/live`) was built, then removed at Nabil's request. Reason: a channel's standing "upcoming" placeholder stream (no scheduled time) showed as "Upcoming · starts Soon" every day, and live viewing isn't needed in the app. Finished replays still arrive through the 6-hourly sync and merge with podcast audio as before.
 8. **Channel ids.** Not verified from this session (YouTube is blocked here). Roots is resolved from handles `@RootsDFW` / `@RootsCommunity`, Qalam from username `qalaminstitute`. If Settings → About shows "channel not found", set the id in `YT_CHANNELS`.
+9. **Layout (Sprint 8).** PRD §8 describes a phone layout only (4 bottom tabs, Settings behind the Home header). Built: a sidebar/rail with Settings as a nav item at ≥768px, and the Home header hidden on desktop because the sidebar carries the brand. Reason: tablet and desktop support was requested on 11 Dec 2026.

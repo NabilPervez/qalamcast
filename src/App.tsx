@@ -1,10 +1,10 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useCatalog } from './store/catalog'
+import { PlayerBar, Sidebar, Tabs, useShortcuts } from './components/shell'
 import { useProgress } from './store/progress'
 import { restoreLast, usePlayer } from './store/player'
 import { useYouTube, YT_ENABLED } from './store/youtube'
-import { Icon } from './components/ui'
 import { MiniPlayer, NowPlaying } from './components/player'
 import { UpdateToast } from './components/UpdateToast'
 import Home from './pages/Home'
@@ -23,24 +23,12 @@ function ScrollTop() {
   return null
 }
 
-function Tabs() {
-  const tabs = [['/', 'home', 'Home'], ['/browse', 'browse', 'Browse'], ['/library', 'library', 'Library'], ['/search', 'search', 'Search']]
-  return (
-    <nav className="tabs">
-      {tabs.map(([to, icon, label]) => (
-        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : '')}>
-          <Icon name={icon} size={22} /><span>{label}</span>
-        </NavLink>
-      ))}
-    </nav>
-  )
-}
-
 export default function App() {
   const { status, data, load } = useCatalog()
   const init = useProgress((s) => s.init)
   const ready = useProgress((s) => s.ready)
   useEffect(() => { init(); load() }, [init, load])
+  useShortcuts()
   // YouTube: full catalog once per session (and again on catalog refresh).
   useEffect(() => { if (YT_ENABLED) useYouTube.getState().load() }, [])
   const videoMode = usePlayer((s) => s.mode === 'video' && s.videoOpen)
@@ -69,6 +57,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollTop />
+      <Sidebar />
       <main className="app">
         {status === 'offline' && <div className="offline-note">Offline: showing your saved catalog</div>}
         <Routes>
@@ -84,6 +73,7 @@ export default function App() {
       </main>
       <div className="dock">
         <MiniPlayer />
+        <PlayerBar />
         <Tabs />
       </div>
       <NowPlaying />

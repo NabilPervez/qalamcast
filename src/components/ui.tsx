@@ -15,6 +15,7 @@ const ICONS: Record<string, ReactNode> = {
   search: <><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
   settings: <><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
   back: <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
+  up: <path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
   down: <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />,
   next: P('M6 5.5v13l9-6.5zM16 5h2.5v14H16z'),
@@ -116,7 +117,7 @@ export function PageHeader({ title, back, right }: { title?: string; back?: bool
   return (
     <header className="page-header">
       {back ? <button className="icon-btn" onClick={() => history.back()} aria-label="Back"><Icon name="back" /></button> : <span />}
-      {title && <div className="page-header-title">{title}</div>}
+      <div className="page-header-title">{title}</div>
       {right ?? <span />}
     </header>
   )
