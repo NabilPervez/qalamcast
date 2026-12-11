@@ -1,0 +1,59 @@
+import type { ChannelId } from './types'
+
+export interface FeedConfig {
+  id: string
+  url: string
+  channel: ChannelId
+  /** Program this feed belongs to when a title has no recognizable program prefix. */
+  defaultProgram: string
+}
+
+export const FEEDS: FeedConfig[] = [
+  { id: 'heartwork', url: 'https://feed.podbean.com/heartwork/feed.xml', channel: 'roots', defaultProgram: 'heartwork' },
+  { id: 'thirtyup', url: 'https://feed.podbean.com/thirtyup/feed.xml', channel: 'roots', defaultProgram: 'thirty-up' },
+  { id: 'soulfood', url: 'https://feed.podbean.com/soulfoodcollege/feed.xml', channel: 'roots', defaultProgram: 'soul-food' },
+  { id: 'exploring', url: 'https://feed.podbean.com/exploringthequran/feed.xml', channel: 'roots', defaultProgram: 'exploring-quran' },
+  { id: 'qalam', url: 'https://feeds.feedburner.com/qalaminstitute/podcast', channel: 'qalam', defaultProgram: 'qalam' },
+]
+
+export interface ProgramDef {
+  id: string
+  channel: ChannelId
+  title: string
+  /** Title prefixes (lowercase, normalized) that identify this program. */
+  prefixes: string[]
+  defaultSpeaker?: string
+  schedule?: string
+}
+
+export const PROGRAMS: ProgramDef[] = [
+  { id: 'heartwork', channel: 'roots', title: 'Heartwork', prefixes: ['heartwork'], defaultSpeaker: 'abdelrahman-murphy', schedule: 'Mondays' },
+  { id: 'thirty-up', channel: 'roots', title: 'Thirty & Up', prefixes: ['thirty & up', 'thirty and up', 'thirty &amp; up'], defaultSpeaker: 'abdelrahman-murphy', schedule: 'Tuesdays' },
+  { id: 'soul-food', channel: 'roots', title: 'Soul Food', prefixes: ['soul food for college students', 'soul food'], defaultSpeaker: 'safi-khan', schedule: 'Thursdays' },
+  { id: 'exploring-quran', channel: 'roots', title: 'Exploring the Quran', prefixes: ['exploring the quran for women', "exploring the qur'an for women", 'exploring the quran'], defaultSpeaker: 'fatima-lette', schedule: 'Sundays' },
+  { id: 'qalam', channel: 'qalam', title: 'Qalam Podcast', prefixes: [] },
+]
+
+/** Canonical speakers. Aliases are matched after normalize() and honorific stripping. */
+export const SPEAKERS: { id: string; name: string; aliases: string[] }[] = [
+  { id: 'abdelrahman-murphy', name: 'Ustadh AbdelRahman Murphy', aliases: ['abdelrahman murphy', 'abdel rahman murphy', 'abdulrahman murphy', 'murphy'] },
+  { id: 'abdulnasir-jangda', name: 'Shaykh AbdulNasir Jangda', aliases: ['abdulnasir jangda', 'abdul nasir jangda', 'jangda'] },
+  { id: 'hussain-kamani', name: 'Mufti Hussain Kamani', aliases: ['hussain kamani', 'kamani'] },
+  { id: 'fatima-lette', name: 'Ustadha Fatima Lette', aliases: ['fatima lette', 'lette'] },
+  { id: 'mikaeel-smith', name: 'Shaykh Mikaeel Ahmed Smith', aliases: ['mikaeel ahmed smith', 'mikaeel smith'] },
+  { id: 'safi-khan', name: 'Safi Khan', aliases: ['safi khan'] },
+  { id: 'ahmed-billoo', name: 'Shaykh Ahmed Billoo', aliases: ['ahmed billoo', 'billoo'] },
+  { id: 'naeem-baig', name: 'Ustadh Naeem Baig', aliases: ['naeem baig'] },
+  { id: 'suhaib-webb', name: 'Imam Suhaib Webb', aliases: ['suhaib webb'] },
+]
+
+/** Manual fixes, keyed by normalized raw title. */
+export const OVERRIDES: Record<string, { hide?: boolean; series?: string; program?: string }> = {}
+
+export const SERIES_RENAMES: Record<string, string> = {
+  'reflecting on reality - lessons from surah qaf': 'Reflecting on Reality: Surah Qaf',
+  'treasury of imam al-ghazali': 'Treasury of Imam al-Ghazālī',
+}
+
+/** A series with no new class in this many days is treated as complete. */
+export const ONGOING_DAYS = 21

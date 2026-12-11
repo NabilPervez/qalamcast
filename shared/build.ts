@@ -1,0 +1,135 @@
+import { XMLParser } from 'fast-xml-parser'
+import { FEEDS, PROGRAMS, OVERRIDES, ONGOING_DAYS, type FeedConfig } from './config'
+import { classify, decode, normalize, resolveSpeaker, slugify } from './classify'
+import type { Catalog, Episode, Program, Series, Speaker } from './types'
+
+const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', isArray: (name) => name === 'item' })
+
+function text(v: unknown): string {
+  if (v == null) return ''
+  if (typeof v === 'object') return String((v as Record<string, unknown>)['#text'] ?? '')
+  return String(v)
+}
+
+export function parseDuration(v: unknown): number {
+  const s = text(v).trim()
+  if (!s) return 0
+  if (/^\d+$/.test(s)) return Number(s)
+  return s.split(':').map(Number).reduce((acc, n) => acc * 60 + (n || 0), 0)
+}
+
+export interface FeedItem { guid: string; title: string; pubDate: string; audioUrl: string; durationSec: number; link?: string }
+export interface ParsedFeed { feed: FeedConfig; image?: string; items: FeedItem[] }
+
+export function parseFeed(xml: string, feed: FeedConfig): ParsedFeed {
+  const doc = parser.parse(xml)
+  const ch = doc?.rss?.channel
+  if (!ch) throw new Error(`${feed.id}: not an RSS feed`)
+  const image = ch['itunes:image']?.['@href'] ?? ch.image?.url
+  const items: FeedItem[] = (ch.item ?? [])
+    .map((it: Record<string, any>) => ({
+      guid: text(it.guid) || it.enclosure?.['@url'] || text(it.title),
+      title: text(it.title),
+      pubDate: new Date(text(it.pubDate)).toISOString(),
+      audioUrl: it.enclosure?.['@url'] ?? '',
+      durationSec: parseDuration(it['itunes:duration']),
+      link: text(it.link) || undefined,
+    }))
+    .filter((i: FeedItem) => i.audioUrl && i.title)
+  return { feed, image, items }
+}
+
+function hash(s: string): string {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return (h >>> 0).toString(36)
+}
+
+export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = new Date()): Catalog {
+  const speakers = new Map<string, Speaker>()
+  const series = new Map<string, Series>()
+  const episodes: Episode[] = []
+  const seen = new Set<string>()
+  const programImages = new Map<string, string>()
+
+  for (const { feed, image, items } of parsed) {
+    if (image) programImages.set(feed.defaultProgram, image)
+    for (const item of items) {
+      const key = normalize(item.title)
+      const ov = OVERRIDES[key]
+      if (ov?.hide) continue
+      const c = classify(item.title, feed, item.pubDate)
+      if (ov?.program) c.programId = ov.program
+      if (ov?.series) c.seriesTitle = ov.series
+      // De-dupe: same program + series + class number (feeds re-post), or same normalized title.
+      const dedupe = c.number !== undefined ? `${c.programId}|${normalize(c.seriesTitle)}|${c.number}` : `${c.programId}|${key}`
+      if (seen.has(dedupe)) continue
+      seen.add(dedupe)
+
+      const spk = c.speakerNames.map(resolveSpeaker)
+      spk.forEach((s) => { if (!speakers.has(s.id)) speakers.set(s.id, s) })
+      const program = PROGRAMS.find((p) => p.id === c.programId) ?? PROGRAMS.find((p) => p.id === feed.defaultProgram)!
+      const seriesId = `${program.id}--${slugify(c.seriesTitle)}`
+      let s = series.get(seriesId)
+      if (!s) {
+        s = { id: seriesId, programId: program.id, channel: program.channel, title: c.seriesTitle, speakerIds: [], status: 'complete', firstDate: item.pubDate, lastDate: item.pubDate, episodeCount: 0, hue: parseInt(hash(seriesId), 36) % 360 }
+        series.set(seriesId, s)
+      }
+      s.episodeCount++
+      if (item.pubDate < s.firstDate) s.firstDate = item.pubDate
+      if (item.pubDate > s.lastDate) s.lastDate = item.pubDate
+      spk.forEach((x) => { if (!s!.speakerIds.includes(x.id)) s!.speakerIds.push(x.id) })
+
+      episodes.push({
+        id: hash(item.guid),
+        seriesId,
+        programId: program.id,
+        number: c.number,
+        title: decode(c.title),
+        rawTitle: decode(item.title),
+        publishedAt: item.pubDate,
+        durationSec: item.durationSec,
+        speakerIds: spk.map((x) => x.id),
+        audioUrl: item.audioUrl,
+        link: item.link,
+        classifiedBy: c.byRule ? 'rule' : 'fallback',
+      })
+    }
+  }
+
+  const cutoff = now.getTime() - ONGOING_DAYS * 864e5
+  for (const s of series.values()) s.status = new Date(s.lastDate).getTime() >= cutoff ? 'ongoing' : 'complete'
+
+  // Order: number asc, then date asc.
+  episodes.sort((a, b) => a.seriesId.localeCompare(b.seriesId) || (a.number ?? 1e9) - (b.number ?? 1e9) || a.publishedAt.localeCompare(b.publishedAt))
+
+  const programs: Program[] = PROGRAMS.map((p) => ({ id: p.id, channel: p.channel, title: p.title, schedule: p.schedule, artwork: programImages.get(p.id) }))
+  const latest = episodes.reduce((m, e) => (e.publishedAt > m ? e.publishedAt : m), '')
+  return {
+    version: hash(`${episodes.length}|${latest}`),
+    generatedAt: now.toISOString(),
+    speakers: [...speakers.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    programs,
+    series: [...series.values()].sort((a, b) => b.lastDate.localeCompare(a.lastDate)),
+    episodes,
+    errors,
+  }
+}
+
+/** Fetch every feed in parallel (5s timeout each) and build the catalog. */
+export async function fetchCatalog(fetchImpl: typeof fetch = fetch): Promise<Catalog> {
+  const errors: string[] = []
+  const results = await Promise.all(
+    FEEDS.map(async (feed) => {
+      try {
+        const res = await fetchImpl(feed.url, { signal: AbortSignal.timeout(8000), headers: { 'user-agent': 'QalamCast/0.1 (personal podcast player)' } })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return parseFeed(await res.text(), feed)
+      } catch (e) {
+        errors.push(`${feed.id}: ${(e as Error).message}`)
+        return null
+      }
+    }),
+  )
+  return buildCatalog(results.filter((r): r is ParsedFeed => !!r), errors)
+}

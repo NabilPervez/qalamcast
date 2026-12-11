@@ -1,0 +1,150 @@
+import { PROGRAMS, SPEAKERS, SERIES_RENAMES, type FeedConfig } from './config'
+
+export interface Classified {
+  programId: string
+  seriesTitle: string
+  number?: number
+  title: string
+  speakerNames: string[]
+  byRule: boolean
+}
+
+const ENTITIES: Record<string, string> = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' }
+
+export function decode(s: string): string {
+  return s
+    .replace(/&(amp|quot|#39|apos|lt|gt|nbsp);/g, (m) => ENTITIES[m] ?? m)
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** Lowercase, strip diacritics, unify dashes/quotes. Used for matching only. */
+export function normalize(s: string): string {
+  return decode(s)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[–—]/g, '-')
+    .replace(/[’‘`]/g, "'")
+    .toLowerCase()
+    .trim()
+}
+
+const HONORIFIC = /^(ustadh(a|ah)?|ust\.?|shaykh|sheikh|shaikh|sh\.?|imam|mufti|dr\.?|sr\.?|br\.?|sister|brother|hafiz|sidi)\s+/i
+const CLASS_PART = /^(?:class|session|lesson|part|ep\.?|episode)\s*#?\s*(\d+)$/i
+const GENERIC_SUBS = new Set(['spiritual development for adults', 'spiritual development for adults (ages 30+)'])
+
+export function slugify(s: string): string {
+  return normalize(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
+function stripHonorific(name: string): string {
+  let n = name.trim()
+  while (HONORIFIC.test(n)) n = n.replace(HONORIFIC, '')
+  return n
+}
+
+function knownSpeaker(part: string) {
+  const n = normalize(stripHonorific(part))
+  return SPEAKERS.find((s) => s.aliases.some((a) => n === a || (a.includes(' ') && n.includes(a))))
+}
+
+/** True when a title segment is a speaker credit ("Ustadh X", "X and Shaykh Y", or a known name). */
+export function isSpeakerPart(part: string): boolean {
+  const pieces = splitSpeakers(part)
+  return pieces.length > 0 && pieces.every((p) => HONORIFIC.test(p) || !!knownSpeaker(p))
+}
+
+export function splitSpeakers(part: string): string[] {
+  return part
+    .split(/\s*(?:,|&|\band\b|\bwith\b|\bw\/)\s*/i)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 1)
+}
+
+export interface ResolvedSpeaker { id: string; name: string }
+
+export function resolveSpeaker(raw: string): ResolvedSpeaker {
+  const known = knownSpeaker(raw)
+  if (known) return { id: known.id, name: known.name }
+  const bare = stripHonorific(raw)
+  return { id: slugify(bare), name: raw.trim() }
+}
+
+function cleanSeries(s: string): string {
+  const t = s.replace(/^[\s:|\-–—]+|[\s:|\-–—]+$/g, '').trim()
+  return SERIES_RENAMES[normalize(t)] ?? t
+}
+
+export function classify(rawTitle: string, feed: FeedConfig, publishedAt: string): Classified {
+  const title = decode(rawTitle).replace(/[–—]/g, '–')
+  const norm = normalize(title)
+  const year = publishedAt.slice(0, 4)
+
+  // 1. Roots-style programs: "Program: Sub | Speaker | Class N" (separators vary).
+  for (const p of PROGRAMS) {
+    const prefix = p.prefixes.find((x) => norm.startsWith(x))
+    if (!prefix) continue
+    const rest = title.slice(prefix.length).replace(/^[\s:|\-–]+/, '')
+    const parts = rest.split('|').map((x) => x.trim()).filter(Boolean)
+    let number: number | undefined
+    const speakers: string[] = []
+    const others: string[] = []
+    for (const part of parts) {
+      const cls = part.match(CLASS_PART)
+      const tail = part.match(/^(.*?)\s*[-–:]?\s*(?:class|session|part)\s*#?\s*(\d+)$/i) ?? part.match(/^(.*?)\s*#(\d+)$/)
+      if (cls) number = Number(cls[1])
+      else if (isSpeakerPart(part)) speakers.push(...splitSpeakers(part))
+      else if (tail && tail[1]) { number = Number(tail[2]); others.push(tail[1]) }
+      else others.push(part)
+    }
+    let sub = others[0] ? cleanSeries(others[0]) : ''
+    if (!sub || GENERIC_SUBS.has(normalize(sub))) sub = 'Early Sessions'
+    if (!speakers.length && p.defaultSpeaker) speakers.push(SPEAKERS.find((s) => s.id === p.defaultSpeaker)!.name)
+    return {
+      programId: p.id,
+      seriesTitle: sub,
+      number,
+      title: number !== undefined ? `Class ${number}` : others.slice(1).join(' · ') || sub,
+      speakerNames: speakers,
+      byRule: sub !== 'Early Sessions' || number !== undefined,
+    }
+  }
+
+  // 2. Qalam feed: "{Series}: EP {N} – {Title}"
+  const ep = title.match(/^(.+?):\s*EP\.?\s*(\d+)\s*[-–:]?\s*(.*)$/i)
+  if (ep) {
+    const { text, speakers } = pullSpeakers(ep[3] || `Episode ${ep[2]}`)
+    return { programId: feed.defaultProgram, seriesTitle: cleanSeries(ep[1]), number: Number(ep[2]), title: text, speakerNames: speakers, byRule: true }
+  }
+
+  // 3. YouTube-style Tafsir: "{Title} | Tafsir al-Qur'an | Class {N} | {Speaker}"
+  const tafsir = title.match(/^(.+?)\s*\|\s*Tafs[iī]r al-Qur['’]?an\s*\|?\s*Class\s*(\d+)\s*(?:\|\s*(.+))?$/i)
+  if (tafsir) {
+    return { programId: feed.defaultProgram, seriesTitle: 'Tafsīr al-Qurʾān', number: Number(tafsir[2]), title: tafsir[1], speakerNames: tafsir[3] ? splitSpeakers(tafsir[3]) : [], byRule: true }
+  }
+
+  // 4. "{Series}: {Title}" or "{Series} | {Title}" with a short series name.
+  const { text, speakers } = pullSpeakers(title)
+  const named = text.match(/^([^:|]{3,48}?)\s*[:|]\s*(.+)$/)
+  if (named && !/^(surah|ayah)\b/i.test(named[1])) {
+    const num = named[2].match(/(?:EP|Class|Part|Episode|#)\s*\.?\s*(\d+)/i)
+    return { programId: feed.defaultProgram, seriesTitle: cleanSeries(named[1]), number: num ? Number(num[1]) : undefined, title: named[2], speakerNames: speakers, byRule: true }
+  }
+
+  // 5. Fallback: bucket by year.
+  return { programId: feed.defaultProgram, seriesTitle: `Talks & Khutbahs ${year}`, title: text, speakerNames: speakers, byRule: false }
+}
+
+/** Remove "| Speaker" segments from a free-form title and return them. */
+function pullSpeakers(t: string): { text: string; speakers: string[] } {
+  const parts = t.split('|').map((x) => x.trim()).filter(Boolean)
+  const speakers: string[] = []
+  const keep: string[] = []
+  parts.forEach((p, i) => (i > 0 && isSpeakerPart(p) ? speakers.push(...splitSpeakers(p)) : keep.push(p)))
+  // "Title - Shaykh X" suffix
+  let text = keep.join(' | ')
+  const dash = text.match(/^(.+?)\s+[-–]\s+((?:ustadh|ustadha|shaykh|sheikh|mufti|imam|dr\.?)\s.+)$/i)
+  if (dash) { text = dash[1]; speakers.push(...splitSpeakers(dash[2])) }
+  return { text, speakers }
+}
