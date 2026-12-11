@@ -73,3 +73,36 @@ describe('fetchCatalog', () => {
     expect(cat.errors).toHaveLength(4)
   })
 })
+
+describe('older Heartwork titles (number inside series name)', () => {
+  const item = (title: string, i: number) => ({ guid: `o${i}`, title, pubDate: new Date(2023, 0, i + 1).toISOString(), audioUrl: `https://a/${i}.mp3`, durationSec: 3000 })
+  const titles = [
+    'Heartwork: Surah Yusuf 17 | Ustadh AbdelRahman Murphy',
+    'Heartwork: Surah Yusuf 18 | Ustadh AbdelRahman Murphy',
+    'Heartwork: Surah Yusuf 20 - Conclusion | Ustadh AbdelRahman Murphy',
+    'Heartwork: Becoming a Friend of Allah: Lessons from the Life of Ibrahim 1',
+    'Heartwork: Becoming a Friend of Allah 2 - A Conversation with Sheikh Yasir Qadhi',
+    'Heartwork: Becoming a Friend of Allah 3',
+    'Heartwork: Finding Meaning in Trials 3',
+    'Heartwork: Finding meaning in Trials 8 with guest Sami Hamdi',
+    'Heartwork: Finding Meaning in Trails 9 - Patience',
+    'Heartwork: Arafah Session',
+    'Heartwork: Advice on Time Through Surah Asr',
+  ]
+  const cat = buildCatalog([{ feed: f('heartwork'), items: titles.map(item) }], [], new Date('2026-12-10'))
+  const byTitle = (t: string) => cat.series.find((s) => s.title === t)!
+  it('groups numbered parts into one series', () => {
+    expect(byTitle('Surah Yusuf').episodeCount).toBe(3)
+    expect(byTitle('Becoming a Friend of Allah').episodeCount).toBe(3)
+    expect(byTitle('Finding Meaning in Trials').episodeCount).toBe(3)
+  })
+  it('keeps part subtitles and numbers', () => {
+    const eps = cat.episodes.filter((e) => e.seriesId === byTitle('Finding Meaning in Trials').id)
+    expect(eps.map((e) => e.title)).toEqual(['Class 3', 'Class 8 · with guest Sami Hamdi', 'Class 9 · Patience'])
+  })
+  it('bundles one-offs', () => {
+    const s = byTitle('Standalone Sessions')
+    expect(s.episodeCount).toBe(2)
+    expect(cat.episodes.filter((e) => e.seriesId === s.id).map((e) => e.title).sort()).toEqual(['Advice on Time Through Surah Asr', 'Arafah Session'])
+  })
+})

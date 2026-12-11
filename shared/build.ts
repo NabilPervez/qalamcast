@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser'
 import { FEEDS, PROGRAMS, OVERRIDES, ONGOING_DAYS, type FeedConfig } from './config'
-import { classify, decode, normalize, resolveSpeaker, slugify } from './classify'
+import { classify, decode, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
 import type { Catalog, Episode, Program, Series, Speaker } from './types'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', isArray: (name) => name === 'item' })
@@ -51,6 +51,8 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
   const episodes: Episode[] = []
   const seen = new Set<string>()
   const programImages = new Map<string, string>()
+  const variants = new Map<string, Map<string, number>>()
+  const epSeriesLabel = new Map<string, string>()
 
   for (const { feed, image, items } of parsed) {
     if (image) programImages.set(feed.defaultProgram, image)
@@ -62,17 +64,21 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
       if (ov?.program) c.programId = ov.program
       if (ov?.series) c.seriesTitle = ov.series
       // De-dupe: same program + series + class number (feeds re-post), or same normalized title.
-      const dedupe = c.number !== undefined ? `${c.programId}|${normalize(c.seriesTitle)}|${c.number}` : `${c.programId}|${key}`
+      const dedupe = c.number !== undefined ? `${c.programId}|${seriesKey(c.seriesTitle)}|${c.number}` : `${c.programId}|${key}`
       if (seen.has(dedupe)) continue
       seen.add(dedupe)
 
       const spk = c.speakerNames.map(resolveSpeaker)
       spk.forEach((s) => { if (!speakers.has(s.id)) speakers.set(s.id, s) })
       const program = PROGRAMS.find((p) => p.id === c.programId) ?? PROGRAMS.find((p) => p.id === feed.defaultProgram)!
-      const seriesId = `${program.id}--${slugify(c.seriesTitle)}`
+      const display = fixTypos(c.seriesTitle.split(':')[0].trim())
+      const seriesId = `${program.id}--${slugify(seriesKey(c.seriesTitle))}`
+      const v = variants.get(seriesId) ?? new Map<string, number>()
+      v.set(display, (v.get(display) ?? 0) + 1)
+      variants.set(seriesId, v)
       let s = series.get(seriesId)
       if (!s) {
-        s = { id: seriesId, programId: program.id, channel: program.channel, title: c.seriesTitle, speakerIds: [], status: 'complete', firstDate: item.pubDate, lastDate: item.pubDate, episodeCount: 0, hue: parseInt(hash(seriesId), 36) % 360 }
+        s = { id: seriesId, programId: program.id, channel: program.channel, title: display, speakerIds: [], status: 'complete', firstDate: item.pubDate, lastDate: item.pubDate, episodeCount: 0, hue: parseInt(hash(seriesId), 36) % 360 }
         series.set(seriesId, s)
       }
       s.episodeCount++
@@ -80,8 +86,10 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
       if (item.pubDate > s.lastDate) s.lastDate = item.pubDate
       spk.forEach((x) => { if (!s!.speakerIds.includes(x.id)) s!.speakerIds.push(x.id) })
 
+      const epId = hash(item.guid)
+      epSeriesLabel.set(epId, decode(c.seriesTitle))
       episodes.push({
-        id: hash(item.guid),
+        id: epId,
         seriesId,
         programId: program.id,
         number: c.number,
@@ -95,6 +103,37 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
         classifiedBy: c.byRule ? 'rule' : 'fallback',
       })
     }
+  }
+
+  // Series title = most common variant (ties: more capital letters, i.e. Title Case wins).
+  const caps = (x: string) => (x.match(/[A-Z]/g) ?? []).length
+  for (const [id, v] of variants) {
+    const best = [...v.entries()].sort((a, b) => b[1] - a[1] || caps(b[0]) - caps(a[0]))[0]?.[0]
+    const s = series.get(id)
+    if (s && best) s.title = best
+  }
+
+  // Bundle one-off sessions (series with a single episode) into "Standalone Sessions" per program.
+  for (const s of [...series.values()]) {
+    if (s.episodeCount !== 1 || s.title.startsWith('Talks & Khutbahs')) continue
+    const bundleId = `${s.programId}--standalone`
+    let b = series.get(bundleId)
+    if (!b) {
+      b = { ...s, id: bundleId, title: 'Standalone Sessions', speakerIds: [], episodeCount: 0, hue: parseInt(hash(bundleId), 36) % 360 }
+      series.set(bundleId, b)
+    }
+    for (const e of episodes) {
+      if (e.seriesId !== s.id) continue
+      e.seriesId = bundleId
+      const label = epSeriesLabel.get(e.id) ?? s.title
+      e.title = e.number !== undefined && !e.title.startsWith(label) ? `${label} ${e.number}${e.title.includes(' · ') ? ' · ' + e.title.split(' · ').slice(1).join(' · ') : ''}` : label
+      e.number = undefined
+    }
+    b.episodeCount++
+    if (s.firstDate < b.firstDate) b.firstDate = s.firstDate
+    if (s.lastDate > b.lastDate) b.lastDate = s.lastDate
+    s.speakerIds.forEach((x) => { if (!b!.speakerIds.includes(x)) b!.speakerIds.push(x) })
+    series.delete(s.id)
   }
 
   const cutoff = now.getTime() - ONGOING_DAYS * 864e5

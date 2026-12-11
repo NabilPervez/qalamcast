@@ -19,6 +19,23 @@ export function decode(s: string): string {
     .trim()
 }
 
+/** Common typos in feed titles, applied when grouping series. */
+const TYPOS: [RegExp, string][] = [[/\btrails\b/g, 'trials']]
+
+/**
+ * Grouping key for a series title: normalized, typos fixed, and cut at the first colon so
+ * "Becoming a Friend of Allah: Lessons from the Life of Ibrahim" groups with "Becoming a Friend of Allah".
+ */
+export function fixTypos(title: string): string {
+  return title.replace(/\bTrails\b/g, 'Trials').replace(/\btrails\b/g, 'trials')
+}
+
+export function seriesKey(title: string): string {
+  let k = normalize(title).split(':')[0]
+  for (const [re, to] of TYPOS) k = k.replace(re, to)
+  return k.replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
 /** Lowercase, strip diacritics, unify dashes/quotes. Used for matching only. */
 export function normalize(s: string): string {
   return decode(s)
@@ -99,13 +116,25 @@ export function classify(rawTitle: string, feed: FeedConfig, publishedAt: string
       else others.push(part)
     }
     let sub = others[0] ? cleanSeries(others[0]) : ''
+    let subTitle = ''
+    // Older titles put the class number inside the series name:
+    // "Surah Yusuf 18", "Surah Yusuf 20 - Conclusion", "Finding meaning in Trials 8 with guest Sami Hamdi",
+    // "Becoming a Friend of Allah: Lessons from the Life of Ibrahim 1".
+    if (number === undefined && sub) {
+      const m = sub.match(/^(.*?\D)\s*(\d{1,3})(?:\s*([-–:]|\bwith\b)\s*(.+))?$/i)
+      if (m && m[1].trim().length > 2 && !/\b(juz|surah|ayah|ayat|verse)$/i.test(m[1].trim())) {
+        number = Number(m[2])
+        subTitle = m[4] ? (/^with$/i.test(m[3]) ? `with ${m[4]}` : m[4]) : ''
+        sub = cleanSeries(m[1])
+      }
+    }
     if (!sub || GENERIC_SUBS.has(normalize(sub))) sub = 'Early Sessions'
     if (!speakers.length && p.defaultSpeaker) speakers.push(SPEAKERS.find((s) => s.id === p.defaultSpeaker)!.name)
     return {
       programId: p.id,
       seriesTitle: sub,
       number,
-      title: number !== undefined ? `Class ${number}` : others.slice(1).join(' · ') || sub,
+      title: number !== undefined ? `Class ${number}${subTitle ? ` · ${subTitle}` : ''}` : others.slice(1).join(' · ') || sub,
       speakerNames: speakers,
       byRule: sub !== 'Early Sessions' || number !== undefined,
     }
