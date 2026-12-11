@@ -114,7 +114,7 @@ Progress stays keyed by episode id. Video-only episodes use the id `yt:<videoId>
 - **Quota spikes** if CDN caching is set up wrong. Mitigation: hard rate limit and cache headers on the functions, and the build fails if `search.list` appears in the code.
 - **Permission:** embedding is allowed under YouTube's terms. If Roots or Qalam disable embedding on a video, the app falls back to an "Open in YouTube" link.
 
-## 11. Open questions
-1. All playlists from both channels, or skip some, such as kids' programs or event promos?
-2. Should live streams send a notification? That needs Web Push, which is planned for later.
-3. Should "Prefer video" default to on for any program, such as Soul Food or panels?
+## 11. Decisions (10 Dec 2026)
+1. **Skip non-lecture playlists.** Kids and teen programs (e.g. Bloom, Legacy / Heroes of Islam, Teen Talk / GOAT), event promos, trailers, fundraisers and announcements are excluded. This lives in `YT_EXCLUDE` in `shared/config.ts` as playlist-title keywords plus a playlist-ID denylist, so a missed playlist takes one line to add. Videos that appear only in excluded playlists never show up.
+2. **Live notifications: yes, later.** They ship with Web Push after Sprint 5. The plan: send a push when a stream becomes `upcoming` (one hour before) and again when it goes `live`, only for series you follow. On iOS this requires the app to be installed to the home screen.
+3. **"Prefer video" works for any program.** It's a per-program toggle in Settings → Sources, so you can turn it on for any program. The default is **off** everywhere so background audio keeps working. *My reading of "Any": you choose per program, and nothing is forced on.*
