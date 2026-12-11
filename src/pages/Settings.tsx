@@ -4,6 +4,7 @@ import { useProgress } from '../store/progress'
 import { PageHeader, SerifTitle } from '../components/ui'
 import { SUPPORT } from '../lib'
 import { useUpdate } from '../store/update'
+import { useYouTube, YT_ENABLED } from '../store/youtube'
 
 export default function Settings() {
   const { settings, updateSettings, progress, importAll } = useProgress()
@@ -11,6 +12,9 @@ export default function Settings() {
   const source = useCatalog((s) => s.source)
   const { refresh, refreshing, fetchedAt } = useCatalog()
   const upd = useUpdate()
+  const { yt, ytAt, live } = useYouTube()
+  const programs = useCatalog((s) => s.data!.catalog.programs)
+  const videoCount = catalog.episodes.filter((e) => e.video).length
   const [epMsg, setEpMsg] = useState('')
   const checkEpisodes = async () => {
     const r = await refresh()
@@ -55,6 +59,28 @@ export default function Settings() {
         </label>
       </div>
 
+      {YT_ENABLED && (
+        <>
+          <h3 className="eyebrow settings-h">Sources</h3>
+          <div className="settings">
+            <label className="setting"><span>Include YouTube-only videos<br /><span className="muted small">Classes and streams with no podcast audio yet</span></span>
+              <input type="checkbox" checked={settings.includeVideoOnly} onChange={(e) => updateSettings({ includeVideoOnly: e.target.checked })} />
+            </label>
+            <label className="setting"><span>Show Shorts and clips<br /><span className="muted small">Videos under 3 minutes</span></span>
+              <input type="checkbox" checked={settings.showShorts} onChange={(e) => updateSettings({ showShorts: e.target.checked })} />
+            </label>
+            <div className="setting col">
+              <span>Prefer video when available<br /><span className="muted small">Per program. Video stops when the app is hidden; audio keeps playing on the lock screen.</span></span>
+              <div className="pill-row">
+                {programs.map((p) => (
+                  <button key={p.id} className={`pill ${settings.preferVideo[p.id] ? 'active' : ''}`} onClick={() => updateSettings({ preferVideo: { ...settings.preferVideo, [p.id]: !settings.preferVideo[p.id] } })}>{p.title}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
       <h3 className="eyebrow settings-h">Updates</h3>
       <div className="settings">
         <div className="setting">
@@ -67,6 +93,11 @@ export default function Settings() {
           <span>Episodes<br /><span className="muted small">{epMsg || `Updated ${new Date(fetchedAt ?? catalog.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`}</span></span>
           <button className="pill" onClick={checkEpisodes} disabled={refreshing}>{refreshing ? 'Checking…' : 'Refresh'}</button>
         </div>
+        {YT_ENABLED && (
+          <div className="setting">
+            <span>Videos<br /><span className="muted small">{yt ? `${videoCount} classes with video · updated ${new Date(ytAt ?? yt.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : 'YouTube not connected yet'}{live ? ` · live check ${new Date(live.generatedAt).toLocaleTimeString([], { timeStyle: 'short' })}` : ''}</span></span>
+          </div>
+        )}
       </div>
 
       <h3 className="eyebrow settings-h">Backup</h3>
@@ -83,6 +114,8 @@ export default function Settings() {
         <p><a href={SUPPORT.roots} target="_blank" rel="noreferrer">Support Roots ↗</a> · <a href={SUPPORT.qalam} target="_blank" rel="noreferrer">Support Qalam ↗</a></p>
         <p>Catalog: {catalog.episodes.length} classes in {catalog.series.length} series · updated {new Date(catalog.generatedAt).toLocaleString()} · source: {source}</p>
         {catalog.errors.length > 0 && <p>Feed issues: {catalog.errors.join('; ')}</p>}
+        {yt && yt.errors.length > 0 && <p>YouTube: {yt.errors.join('; ')}</p>}
+        <p>Videos play in YouTube's own player and are never downloaded.</p>
       </div>
     </div>
   )

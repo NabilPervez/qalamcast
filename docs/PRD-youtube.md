@@ -104,7 +104,7 @@ Progress stays keyed by episode id. Video-only episodes use the id `yt:<videoId>
 | 4: Video playback | VideoSheet, Watch/Listen switch with offset, video progress, mini-player state | Switching keeps your position within ±10s. Video pauses when the app is hidden. Progress survives a reload. |
 | 5: Live | `/api/live`, Upcoming and Live cards, replay to audio merge | A test stream shows LIVE within 2 minutes, and its replay merges with the podcast episode without losing progress. |
 
-## 9. What Nabil needs to do
+## 9. What Nabil needs to do (done 10 Dec 2026: key set as `YT_API_KEY` on Netlify site `qalamcast`)
 1. In Google Cloud Console, create a project, enable **YouTube Data API v3** and create an **API key** restricted to that API.
 2. In Netlify, under qalam-cast → Environment variables, add `YT_API_KEY` scoped to **Functions**. Never put it in the client.
 

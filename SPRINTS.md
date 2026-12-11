@@ -18,7 +18,29 @@
 - Manifest and icons, README, Netlify site
 - **DoD:** The deployed site loads the live catalog, new episodes appear within 30 minutes or less, the app installs as a PWA, and the README is complete.
 
+## Sprint 3: YouTube data (docs/PRD-youtube.md)
+- `shared/youtube.ts` (playlists → items → video details, live state, playlist exclusions), `/api/youtube` + scheduled `youtube-sync` storing results in Netlify Blobs
+- `shared/merge.ts`: exact match (program + series + class #), then date ±10 days + title similarity ≥ 0.85; video-only episodes in the right series; Shorts filter; de-dupe; progress aliases
+- Separate `useYouTube` store; `VITE_YT_ENABLED` flag plus server check for `YT_API_KEY`
+- **DoD:** Merge tests pass ✅. Without the key nothing changes ✅ (function returns `{ disabled: true }`, merge returns the podcast catalog unchanged). With the key, video-only items appear in the right series: ⏳ verify on the live site after deploy.
+
+## Sprint 4: Video playback
+- Lazy `VideoSheet` (YouTube IFrame API, 16:9, no overlays), Watch/Listen switch with offset estimate + Sync ±10s nudge (saved per episode), video progress every 5s, mini-player video state, pause when hidden, "Open in YouTube" fallback when embedding is off
+- "Prefer video" per program (default off)
+- **DoD:** Switching keeps position (audio pos + offset ↔ video pos − offset) ✅ in a headless browser flow. Video pauses when hidden ✅ (visibilitychange). Progress survives a reload ✅ (same IndexedDB record; `restoreLast` restores video episodes). Real playback: ⏳ verify on device.
+
+## Sprint 5: Live
+- `/api/live` (channel RSS + one `videos.list`), polled every 2 min while visible and on return to the app
+- Home LIVE banner + Upcoming cards (countdown, Add to calendar .ics), same strip on series pages, LIVE/SOON pills in lists
+- Replay → audio merge through series + class number, progress moved by alias
+- **DoD:** Replay merges with the podcast episode without losing progress ✅ (test). A real stream shows LIVE within 2 minutes: ⏳ verify during the next Heartwork stream.
+
 ## Deviations from PRD v0.2
 1. **Catalog freshness.** PRD: a scheduled function triggers a build hook, and a GitHub Action commits the catalog. Built: an on-demand `/api/catalog` function with a 30-minute CDN cache, plus a daily GitHub Action that commits `data/catalog.json` as a snapshot. Reason: this session can't reach the Netlify or GitHub APIs to create build hooks, and this design is simpler and always fresh. The committed snapshot keeps the diffable history from O5.
 2. **Repo.** I used the existing empty repo `NabilPervez/qalamcast` instead of a new `qalam-cast` repo. Reason: I can't create repos from this session. Note that the repo is **public**, so switch it to private in GitHub settings if you want.
 3. **Notion Component Library and Style Library.** Not consulted this session, to save tokens. Components were built inline.
+4. **YouTube sync storage (Sprint 3).** PRD-youtube: `/api/youtube` fetches on demand behind a 6h CDN cache. Built: a scheduled `youtube-sync` function writes to Netlify Blobs every 6h, and `/api/youtube` serves the stored copy (syncing inline only if it's missing or stale). Reason: a full sync is ~400 API calls and can exceed a request's time limit; the scheduled run has more time and users never wait on it.
+5. **Feature flag default (Sprint 3).** PRD-youtube: both `VITE_YT_ENABLED` and the key are required. Built: YouTube is on unless `VITE_YT_ENABLED=false`; the key alone decides. Reason: one less setting to manage, and the app is unchanged without the key.
+6. **Mini-player during video (Sprint 4).** The YouTube player can't shrink below 200×200 or hide, so closing the video sheet pauses the video; the mini-player shows the thumbnail with "tap to resume" instead of playing on.
+7. **Upcoming streams in lists.** Upcoming and live streams show on Home (banner/cards) and in their series with a SOON/LIVE pill, but are left out of "New this week".
+8. **Channel ids.** Not verified from this session (YouTube is blocked here). Roots is resolved from handles `@RootsDFW` / `@RootsCommunity`, Qalam from username `qalaminstitute`. If Settings → About shows "channel not found", set the id in `YT_CHANNELS`.

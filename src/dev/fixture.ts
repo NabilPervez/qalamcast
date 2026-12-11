@@ -1,7 +1,7 @@
 // DEV-only sample catalog so the UI can be built without network access to the feeds.
 import { buildCatalog, type ParsedFeed } from '../../shared/build'
 import { FEEDS } from '../../shared/config'
-import type { Catalog } from '../../shared/types'
+import type { Catalog, YtCatalog, YtVideo } from '../../shared/types'
 
 const AUDIO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
 
@@ -46,4 +46,24 @@ export function fixture(): Catalog {
       ...range(6, (i) => `The Names: EP ${30 + i} – Name ${i} | Shaykh AbdulNasir Jangda`),
     ], 0),
   ])
+}
+
+/** DEV-only YouTube data: a matched class, video-only classes, a live stream and an upcoming one. */
+export function ytFixture(): { yt: YtCatalog; live: YtCatalog } {
+  const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString()
+  const v = (id: string, title: string, d: number, dur = 3600, extra: Partial<YtVideo> = {}): YtVideo => ({ id, channel: 'roots', title, publishedAt: ago(d), durationSec: dur, playlists: [], thumb: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, ...extra })
+  return {
+    yt: { generatedAt: ago(0), errors: [], videos: [
+      v('M7G1I3H5t2k', 'Heartwork: The Messenger | Ustadh AbdelRahman Murphy | Class 29', 1, 3500),
+      v('dQw4w9WgXcQ', 'Heartwork | The Messenger | Class 28 | Ustadh AbdelRahman Murphy', 13, 3400),
+      v('jNQXAC9IVRw', 'Why We Fall | Session 2', 20, 2900, { playlists: ['Heartwork: Rising Again'] }),
+      v('9bZkp7q2f0w', 'Why We Fall | Session 1', 27, 3100, { playlists: ['Heartwork: Rising Again'] }),
+      v('kJQP7kiw5Fk', 'Ramadan Night Reminder', 40, 1800, { playlists: ['Special Nights'] }),
+      v('YQHsXMglC9A', 'Short clip', 2, 45),
+    ] },
+    live: { generatedAt: ago(0), errors: [], videos: [
+      v('aqz-KE-bpKQ', 'Heartwork: The Messenger | Ustadh AbdelRahman Murphy | Class 31', 0, 0, { live: { state: 'live', startsAt: ago(0.02) } }),
+      v('ScMzIvxBSi4', 'Thirty & Up | Content of Character | Class 41', 0, 0, { live: { state: 'upcoming', startsAt: new Date(Date.now() + 26 * 3600e3).toISOString() } }),
+    ] },
+  }
 }

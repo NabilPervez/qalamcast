@@ -6,6 +6,7 @@ import { usePlayer } from '../store/player'
 import { CHANNEL_LABEL, SUPPORT, fmtDur, seriesProgress, shortName, yearRange } from '../lib'
 import { Avatar, Cover, Icon, PageHeader, Ring, SerifTitle } from '../components/ui'
 import { EpisodeRow } from '../components/player'
+import { LiveStrip } from '../components/Live'
 
 export default function SeriesPage() {
   const { id = '' } = useParams()
@@ -54,6 +55,8 @@ export default function SeriesPage() {
         </div>
       </div>
 
+      <LiveStrip seriesId={series.id} />
+
       <div className="series-actions">
         <button className="btn-primary" onClick={() => play((sp.nextUp ?? eps[0]).id)}><Icon name="play" size={18} /> {startLabel}</button>
         <Ring value={sp.total ? sp.done / sp.total : 0} size={52} label={<small>{sp.done}/{sp.total}</small>} />
@@ -66,7 +69,7 @@ export default function SeriesPage() {
       <div className="list">{list.map((e) => <EpisodeRow key={e.id} e={e} />)}</div>
 
       <footer className="attribution">
-        Content © {series.channel === 'roots' ? 'Roots Community, under the guidance of Qalam Institute' : 'Qalam Institute'}. Audio streams from their official podcast feed.
+        Content © {series.channel === 'roots' ? 'Roots Community, under the guidance of Qalam Institute' : 'Qalam Institute'}. Audio streams from their official podcast feed; videos play in YouTube's player.
         <a href={SUPPORT[series.channel]} target="_blank" rel="noreferrer">Support {CHANNEL_LABEL[series.channel]} ↗</a>
       </footer>
     </div>

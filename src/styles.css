@@ -179,7 +179,7 @@ input, select { font: inherit; color: inherit; }
 .mini-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-text .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .play-btn { background: var(--cream); color: var(--ink); }
-.play-btn.sm { min-width: 40px; min-height: 40px; }
+.play-btn.sm { min-width: 40px; min-height: 40px; color: var(--ink); }
 .play-btn.lg { min-width: 76px; min-height: 76px; background: var(--ember); color: #fff; box-shadow: 0 12px 30px -10px var(--ember); }
 .play-btn.buffering { animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.6; } }
@@ -214,3 +214,30 @@ input, select { font: inherit; color: inherit; }
 
 .pill:disabled { opacity: 0.5; }
 .setting > span:first-child { line-height: 1.35; }
+
+/* ---- YouTube video + live (Sprints 4–5) ---- */
+.video-sheet { background: var(--ink); padding-left: 0; padding-right: 0; }
+.video-sheet .page-header { padding: 0 18px; }
+.video-frame { position: relative; width: 100%; max-width: 900px; margin: 0 auto; aspect-ratio: 16 / 9; min-height: 200px; background: #000; }
+.video-host, .video-host iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; background: rgba(0, 0, 0, 0.85); }
+.video-body { padding: 18px 18px 0; }
+.video-note { margin: 0; }
+.mini-thumb { width: 64px; height: 36px; border-radius: 6px; object-fit: cover; flex: none; }
+.badge { display: inline-flex; vertical-align: -2px; margin-right: 6px; color: var(--ember); }
+.badge.soft { color: var(--muted); }
+.live-pill { display: inline-block; background: #e5243b; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 5px; margin-right: 8px; vertical-align: 1px; animation: livepulse 1.6s ease-in-out infinite; }
+.live-pill.soon { background: var(--slate-2); animation: none; }
+@keyframes livepulse { 50% { box-shadow: 0 0 0 5px rgba(229, 36, 59, 0.25); } }
+.live-strip { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 18px; }
+.live-banner { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; border-radius: var(--r); background: linear-gradient(90deg, rgba(229, 36, 59, 0.28), rgba(229, 36, 59, 0.08)); border: 1px solid rgba(229, 36, 59, 0.5); }
+.live-text { display: flex; flex-direction: column; min-width: 0; }
+.live-text .small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upcoming-card { display: flex; gap: 12px; padding: 12px; border-radius: var(--r); background: var(--slate); border: 1px solid var(--line); }
+.upcoming-card img { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; }
+.upcoming-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.upcoming-meta .pill-row { justify-content: flex-start; margin-top: 4px; }
+.setting.col { flex-direction: column; align-items: flex-start; gap: 10px; }
+.setting.col .pill-row { justify-content: flex-start; flex-wrap: wrap; }
+.video-err .btn-primary { padding: 10px 18px; min-height: 0; }
+.upcoming-card img[data-broken], .mini-thumb[data-broken] { visibility: hidden; }
