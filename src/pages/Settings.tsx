@@ -4,6 +4,7 @@ import { useProgress } from '../store/progress'
 import { PageHeader, SerifTitle } from '../components/ui'
 import { SUPPORT } from '../lib'
 import { useUpdate } from '../store/update'
+import { useNotes } from '../store/notes'
 import { useYouTube, YT_ENABLED } from '../store/youtube'
 
 export default function Settings() {
@@ -24,7 +25,7 @@ export default function Settings() {
   const [msg, setMsg] = useState('')
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ app: 'qalam-cast', exportedAt: new Date().toISOString(), progress, settings }, null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify({ app: 'qalam-cast', exportedAt: new Date().toISOString(), progress, settings, notes: useNotes.getState().notes }, null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `qalam-cast-progress-${new Date().toISOString().slice(0, 10)}.json`
@@ -37,7 +38,8 @@ export default function Settings() {
       const json = JSON.parse(await f.text())
       if (json.app !== 'qalam-cast') throw new Error()
       importAll(json)
-      setMsg(`Imported ${Object.keys(json.progress ?? {}).length} episodes of progress.`)
+      const nNotes = useNotes.getState().importAll(json.notes)
+      setMsg(`Imported ${Object.keys(json.progress ?? {}).length} episodes of progress${nNotes ? ` and ${nNotes} notes` : ''}.`)
     } catch { setMsg('That file is not a Qalam Cast backup.') }
   }
 

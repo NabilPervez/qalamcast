@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Fuse from 'fuse.js'
 import { Link } from 'react-router-dom'
 import { useData } from '../store/catalog'
-import { Avatar, SeriesCard, SerifTitle } from '../components/ui'
+import { Avatar, PageHeader, SeriesCard, SerifTitle } from '../components/ui'
 import { EpisodeRow } from '../components/player'
 import { shortName } from '../lib'
 
@@ -22,6 +22,7 @@ export default function Search() {
   const eps = term.length > 1 ? fuse.search(term, { limit: 40 }).map((r) => r.item.e) : []
   return (
     <div className="page">
+      <PageHeader back />
       <header className="home-head"><div><div className="eyebrow">Find a class</div><SerifTitle text="Search everything" as="h1" className="brand" /></div></header>
       <input className="search-input" type="search" placeholder="Series, speaker, surah…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
       {speakers.length > 0 && (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { EpisodeNotes } from './notes'
 import { Link } from 'react-router-dom'
 import { useData } from '../store/catalog'
 import { usePlayer, neighbor } from '../store/player'
@@ -78,10 +79,12 @@ export function NowPlaying() {
   const settings = useProgress((s) => s.settings)
   const [scrub, setScrub] = useState<number | null>(null)
   const [panel, setPanel] = useState<'speed' | 'sleep' | null>(null)
+  const [composing, setComposing] = useState<number | null>(null)
+  useEffect(() => setComposing(null), [st.currentId])
   const [, tick] = useState(0)
   useEffect(() => { if (typeof st.sleepAt !== 'number') return; const t = setInterval(() => tick((x) => x + 1), 15000); return () => clearInterval(t) }, [st.sleepAt])
   useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && st.openSheet(false)
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && !(ev.target as HTMLElement).closest?.('.note-editor') && st.openSheet(false)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [st])
@@ -129,6 +132,7 @@ export function NowPlaying() {
         <div className="pill-row">
           <button className={`pill ${panel === 'speed' ? 'active' : ''}`} onClick={() => setPanel(panel === 'speed' ? null : 'speed')}>{st.rate}×</button>
           <button className={`pill ${panel === 'sleep' || st.sleepAt ? 'active' : ''}`} onClick={() => setPanel(panel === 'sleep' ? null : 'sleep')}><Icon name="moon" size={14} /> {sleepLabel}</button>
+          <button className={`pill ${composing != null ? 'active' : ''}`} onClick={() => setComposing(composing != null ? null : Math.floor(st.pos))}><Icon name="note" size={14} /> Note</button>
           {e.link && <a className="pill" href={e.link} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
         {panel === 'speed' && <div className="pill-row choices">{SPEEDS.map((r) => <button key={r} className={`pill ${st.rate === r ? 'active' : ''}`} onClick={() => { st.setRate(r); setPanel(null) }}>{r}×</button>)}</div>}
@@ -138,6 +142,7 @@ export function NowPlaying() {
             {st.sleepAt && <button className="pill" onClick={() => { st.setSleep(null); setPanel(null) }}>Off</button>}
           </div>
         )}
+        <EpisodeNotes e={e} series={series} composing={composing} setComposing={setComposing} />
         {nxt && (
           <div className="up-next">
             <div className="eyebrow">Up next</div>

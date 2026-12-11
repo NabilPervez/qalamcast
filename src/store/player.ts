@@ -47,7 +47,8 @@ interface PlayerState {
   /** Where the video player should start (seconds, video timeline). */
   videoStart: number
   error: string | null
-  play: (id: string) => void
+  /** at: optional start time in seconds (used by Journal note timestamps). */
+  play: (id: string, at?: number) => void
   toggle: () => void
   seek: (t: number) => void
   skip: (delta: number) => void
@@ -93,16 +94,16 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   videoOpen: false,
   videoStart: 0,
   error: null,
-  play: (id) => {
+  play: (id, at) => {
     const e = ep(id)
     if (!e) return
     const prefer = e.kind === 'both' && preferredMode(e) === 'video'
     if (e.kind === 'video' || !e.audioUrl || prefer) {
-      if (get().currentId === id && get().mode === 'video') { set({ videoOpen: true }); videoCtl?.play(); return }
+      if (get().currentId === id && get().mode === 'video') { set({ videoOpen: true }); if (at != null) videoCtl?.seek(at + offsetFor(e)); videoCtl?.play(); return }
       saveNow()
       if (!audio.paused) audio.pause()
       const p = useProgress.getState().progress[id]
-      const audioPos = p && !p.done ? Math.max(0, p.pos - 5) : 0
+      const audioPos = at ?? (p && !p.done ? Math.max(0, p.pos - 5) : 0)
       const start = e.kind === 'both' ? audioPos + offsetFor(e) : audioPos
       const rate = useProgress.getState().settings.seriesSpeed[e.seriesId] ?? useProgress.getState().settings.speed
       if (e.audioUrl) primeAudio(e.audioUrl)
@@ -112,11 +113,11 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       return
     }
     if (get().mode === 'video') { videoCtl?.pause(); set({ mode: 'audio', videoOpen: false }) }
-    if (get().currentId === id && audio.src) { audio.play().catch(() => {}); return }
+    if (get().currentId === id && audio.src) { if (at != null) audio.currentTime = at; audio.play().catch(() => {}); return }
     saveNow()
     const { progress, settings } = useProgress.getState()
     const p = progress[id]
-    const start = p && !p.done ? Math.max(0, p.pos - 5) : 0
+    const start = at ?? (p && !p.done ? Math.max(0, p.pos - 5) : 0)
     const rate = settings.seriesSpeed[e.seriesId] ?? settings.speed
     audio.src = e.audioUrl
     audio.currentTime = 0

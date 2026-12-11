@@ -310,3 +310,31 @@ input, select { font: inherit; color: inherit; }
 @media (min-width: 1500px) { .grid { grid-template-columns: repeat(5, 1fr); } .page { max-width: 1240px; } }
 .page-header > :last-child { justify-self: end; }
 @media (min-width: 768px) { .series-actions .btn-primary { flex: 0 1 auto; min-width: 260px; max-width: 420px; padding: 0 28px; } }
+
+/* Journal / notes (Dec 2026). Reuses pill + serif tokens so it reads as part of the same app. */
+.search-btn { align-self: center; background: rgba(244, 237, 227, 0.07); }
+.np-notes { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; border-top: 1px solid var(--line); }
+.note-editor { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--r); background: rgba(244, 237, 227, 0.06); border: 1px solid var(--line); }
+.note-editor textarea { width: 100%; resize: vertical; min-height: 78px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(244, 237, 227, 0.14); background: rgba(22, 32, 46, 0.5); color: var(--cream); font: inherit; font-size: 16px; outline: none; }
+.note-editor textarea:focus { border-color: var(--rose); }
+.note-editor-foot { display: flex; flex-direction: column; gap: 10px; }
+.note-editor .pill-row, .sheet .note-editor .pill-row { justify-content: flex-start; }
+.note-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.pill.tag { padding: 5px 11px; font-size: 12px; }
+.pill.danger { color: #ffb38a; margin-right: auto; }
+.note-list { display: flex; flex-direction: column; }
+.note { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.note:last-child { border-bottom: 0; }
+.note-time { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(228, 107, 46, 0.16); color: var(--ember); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.note-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-dot { font-size: 11.5px; color: var(--rose); }
+.tag-dot::before { content: '# '; opacity: 0.6; }
+.journal-series { margin-top: 18px; }
+.journal-series-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.journal-series-title { font-size: 22px; line-height: 1.15; }
+.journal-episode { padding: 10px 0 2px 0; }
+.journal-episode-title { font-weight: 600; font-size: 14px; color: var(--muted); margin-bottom: 2px; }
+.journal-empty { display: flex; flex-direction: column; gap: 8px; max-width: 380px; margin: 0 auto; }
+.journal-empty-title { font-size: 26px; margin: 0; }

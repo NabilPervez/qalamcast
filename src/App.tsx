@@ -13,6 +13,8 @@ import SeriesPage from './pages/Series'
 import SpeakerPage from './pages/Speaker'
 import Library from './pages/Library'
 import Search from './pages/Search'
+import Journal from './pages/Journal'
+import { useNotes } from './store/notes'
 import Settings from './pages/Settings'
 
 const VideoSheet = lazy(() => import('./components/VideoSheet'))
@@ -27,7 +29,7 @@ export default function App() {
   const { status, data, load } = useCatalog()
   const init = useProgress((s) => s.init)
   const ready = useProgress((s) => s.ready)
-  useEffect(() => { init(); load() }, [init, load])
+  useEffect(() => { init(); load(); useNotes.getState().init() }, [init, load])
   useShortcuts()
   // YouTube: full catalog once per session (and again on catalog refresh).
   useEffect(() => { if (YT_ENABLED) useYouTube.getState().load() }, [])
@@ -67,6 +69,7 @@ export default function App() {
           <Route path="/speaker/:id" element={<SpeakerPage />} />
           <Route path="/library" element={<Library />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/journal" element={<Journal />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Home />} />
         </Routes>

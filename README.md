@@ -41,6 +41,10 @@ YouTube Data API ──► youtube-sync (scheduled, every 6h) ──► Netlify 
 
 Quota is about 2,300 of the 10,000 daily units (`search.list` is never used, and a test enforces this).
 
+## Journal
+
+Tap **Note** on Now Playing to save a thought at the current moment, with optional tags (reminder, action, question, du'a). The Journal tab gathers every note by series and class; tap a timestamp to play from there. Notes stay on this device in IndexedDB (`src/store/notes.ts`) and are included in Settings → Export.
+
 ## Fixing a bad split or speaker
 All of this lives in `shared/config.ts`:
 - **A speaker spelled a new way:** add the spelling to that speaker's `aliases` in `SPEAKERS`.

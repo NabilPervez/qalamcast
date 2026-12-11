@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMemo } from 'react'
 import { useData } from '../store/catalog'
-import { Avatar, SeriesCard, SerifTitle } from '../components/ui'
+import { Avatar, Icon, SeriesCard, SerifTitle } from '../components/ui'
 import { CHANNEL_LABEL, shortName } from '../lib'
 import type { ChannelId } from '../../shared/types'
 
@@ -27,7 +27,7 @@ export default function Browse() {
 
   return (
     <div className="page">
-      <header className="home-head"><div><div className="eyebrow">Library of classes</div><SerifTitle text="Browse all" as="h1" className="brand" /></div></header>
+      <header className="home-head"><div><div className="eyebrow">Library of classes</div><SerifTitle text="Browse all" as="h1" className="brand" /></div><Link to="/search" className="icon-btn search-btn" aria-label="Search"><Icon name="search" /></Link></header>
       <div className="seg" role="tablist">
         {(['series', 'speakers', 'programs'] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setP('tab', t)}>{t[0].toUpperCase() + t.slice(1)}</button>)}
       </div>

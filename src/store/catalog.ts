@@ -1,3 +1,4 @@
+import { useNotes } from './notes'
 import { create } from 'zustand'
 import { get as idbGet, set as idbSet } from 'idb-keyval'
 import type { Catalog, Episode, Series, Speaker, Program } from '../../shared/types'
@@ -54,7 +55,7 @@ function build(podcast: Catalog): Indexed {
   try {
     const { includeVideoOnly, showShorts } = useProgress.getState().settings
     const r = merge(podcast, yt, { includeVideoOnly, showShorts })
-    if (Object.keys(r.aliases).length) useProgress.getState().applyAliases(r.aliases)
+    if (Object.keys(r.aliases).length) { useProgress.getState().applyAliases(r.aliases); useNotes.getState().applyAliases(r.aliases) }
     return index(r.catalog)
   } catch (e) {
     console.warn('YouTube merge failed; showing podcast only', e)

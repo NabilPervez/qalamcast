@@ -6,7 +6,7 @@ import { usePlayer, neighbor } from '../store/player'
 import { fmtTime, seriesProgress } from '../lib'
 import { Cover, Icon, SkipIcon } from './ui'
 
-const NAV: [string, string, string][] = [['/', 'home', 'Home'], ['/browse', 'browse', 'Browse'], ['/library', 'library', 'Library'], ['/search', 'search', 'Search']]
+const NAV: [string, string, string][] = [['/', 'home', 'Home'], ['/browse', 'browse', 'Browse'], ['/library', 'library', 'Library'], ['/journal', 'journal', 'Journal']]
 
 /** Phone: bottom tab bar. Hidden at ≥768px, where the Sidebar takes over. */
 export function Tabs() {

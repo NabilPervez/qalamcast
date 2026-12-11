@@ -59,6 +59,13 @@
 - Fixes: the large-cover CSS selector typo (`.cover-sm .cover-lg`), the page-header ⋯ button landing in the middle column, and the Play button stretching edge to edge on wide screens.
 - **DoD:** typecheck, 42 tests and build all green. Screenshots checked at 375, 820 and 1440px. ⏳ Check on a real iPad and in an installed desktop PWA.
 
+## Sprint 9: Journal (11 Dec 2026)
+- Timestamped notes tied to a class, modeled on halaqa-notes / quran-reflection / hadith-reflection. Tap **Note** on Now Playing: the time is captured on tap, then type and optionally tag (reminder, action, question, du'a). The class's notes list under the controls; tap a timestamp to seek.
+- **Journal** tab replaces Search: notes grouped series → class (most recent first), with text search and tag filters. Tapping a timestamp plays that class from that moment (`play(id, at)`).
+- Search moved to an icon in the Browse header (`/search` still exists, now with a back button).
+- Data: own IndexedDB key `notes` (`src/store/notes.ts`), separate from progress. Each note snapshots its episode and series titles so it still reads right after a catalog rename. Notes follow yt→podcast aliases like progress, and are included in Settings export/import.
+- **DoD:** ✅ typecheck, 47 tests (3 new) and build green. ✅ Phone screenshots of Browse, Now Playing with a note, and Journal checked. ⏳ Check on your phone after deploy.
+
 ## Deviations from PRD v0.2
 1. **Catalog freshness.** PRD: a scheduled function triggers a build hook, and a GitHub Action commits the catalog. Built: an on-demand `/api/catalog` function with a 30-minute CDN cache, plus a daily GitHub Action that commits `data/catalog.json` as a snapshot. Reason: this session can't reach the Netlify or GitHub APIs to create build hooks, and this design is simpler and always fresh. The committed snapshot keeps the diffable history from O5.
 2. **Repo.** I used the existing empty repo `NabilPervez/qalamcast` instead of a new `qalam-cast` repo. Reason: I can't create repos from this session. Note that the repo is **public**, so switch it to private in GitHub settings if you want.
@@ -69,3 +76,5 @@
 7. **Live streams removed (11 Dec 2026).** PRD-youtube Sprint 5 (LIVE banner, Upcoming cards, `/api/live`) was built, then removed at Nabil's request. Reason: a channel's standing "upcoming" placeholder stream (no scheduled time) showed as "Upcoming · starts Soon" every day, and live viewing isn't needed in the app. Finished replays still arrive through the 6-hourly sync and merge with podcast audio as before.
 8. **Channel ids.** Not verified from this session (YouTube is blocked here). Roots is resolved from handles `@RootsDFW` / `@RootsCommunity`, Qalam from username `qalaminstitute`. If Settings → About shows "channel not found", set the id in `YT_CHANNELS`.
 9. **Layout (Sprint 8).** PRD §8 describes a phone layout only (4 bottom tabs, Settings behind the Home header). Built: a sidebar/rail with Settings as a nav item at ≥768px, and the Home header hidden on desktop because the sidebar carries the brand. Reason: tablet and desktop support was requested on 11 Dec 2026.
+10. **Journal replaces the Search tab (Sprint 9).** PRD §8 has 4 tabs with Search as one of them. Built: Journal takes that slot and Search moves to an icon in Browse. Reason: requested on 11 Dec 2026. The video sheet has no Note button yet; notes are added from the audio Now Playing sheet.
+
