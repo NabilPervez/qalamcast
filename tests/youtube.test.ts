@@ -127,3 +127,24 @@ describe('quota guard', () => {
     for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/get\(\s*['"]search['"]|\/search\?/)
   })
 })
+
+describe('merge regressions', () => {
+  it('a neighbouring class never steals a match (Treasury Class 1/2 bug)', () => {
+    const tu = FEEDS.find((f) => f.id === 'thirtyup')!
+    const t = (n: number) => `Thirty & Up | Treasury of Imam Al-Ghazāli | Class ${n} | Ustadh AbdelRahman Murphy`
+    const pod = buildCatalog([parseFeed(rss([
+      { title: t(1), date: day(20), guid: 't1' },
+      { title: t(2), date: day(13), guid: 't2' },
+    ]), tu)], [], new Date(NOW))
+    // Class 3 exists only on YouTube, and is published right next to podcast Class 2.
+    const r = merge(pod, yt([
+      v({ id: 'Y3', title: t(3), publishedAt: day(14) }),
+      v({ id: 'Y2', title: t(2), publishedAt: day(13) }),
+      v({ id: 'Y1', title: t(1), publishedAt: day(20) }),
+    ]), null, opts)
+    const byNum = (n: number) => r.catalog.episodes.find((e) => e.number === n)!
+    expect(byNum(1)).toMatchObject({ kind: 'both', video: { id: 'Y1' } })
+    expect(byNum(2)).toMatchObject({ kind: 'both', video: { id: 'Y2' } })
+    expect(byNum(3)).toMatchObject({ kind: 'video', id: 'yt:Y3' })
+  })
+})

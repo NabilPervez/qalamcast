@@ -69,6 +69,7 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
 
   // Oldest first so re-uploads lose to originals.
   const list = [...videos.values()].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt))
+  const items: { v: YtVideo; c: Classified; key?: string; isLive: boolean }[] = []
   for (const v of list) {
     const isLive = v.live?.state === 'live' || v.live?.state === 'upcoming'
     if (!isLive && !opts.showShorts && v.durationSec < MIN_VIDEO_SEC) continue
@@ -77,32 +78,45 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, live: 
     const dedupe = key ?? `${c.programId}|${normalize(v.title)}`
     if (seen.has(dedupe)) continue
     seen.add(dedupe)
-    const video = { id: v.id, durationSec: v.durationSec, thumb: v.thumb }
+    items.push({ v, c, key, isLive })
+  }
+  const attach = (hit: Episode, v: YtVideo) => {
+    taken.add(hit.id)
+    hit.video = { id: v.id, durationSec: v.durationSec, thumb: v.thumb }
+    hit.kind = 'both'
+    if (v.live) hit.live = v.live
+    aliases[`yt:${v.id}`] = hit.id
+    matched++
+  }
+  const done = new Set<string>()
+  // Pass 1, for every video: exact program + series + class number.
+  for (const { v, key } of items) {
+    const hit = key ? byKey.get(key) : undefined
+    if (hit && !taken.has(hit.id)) { attach(hit, v); done.add(v.id) }
+  }
+  // Pass 2: published within 10 days and titles ≥ 85% similar (same channel). Class numbers must not
+  // disagree, so "Class 2" can never claim the podcast's "Class 1" (their titles are ~86% similar).
+  const nums = (t: string) => (normalize(t).match(/\d+/g) ?? []).join(',')
+  for (const { v, c } of items) {
+    if (done.has(v.id)) continue
+    const t = new Date(v.publishedAt).getTime()
+    let best = 0
+    let hit: Episode | undefined
+    for (const e of episodes) {
+      if (e.kind === 'video' || taken.has(e.id) || programChannel.get(e.programId) !== v.channel) continue
+      if (Math.abs(new Date(e.publishedAt).getTime() - t) > 10 * 864e5) continue
+      if (c.number !== undefined && e.number !== undefined && c.number !== e.number) continue
+      if (nums(e.rawTitle) !== nums(v.title)) continue
+      const s = similarity(e.rawTitle, v.title)
+      if (s >= 0.85 && s > best) { best = s; hit = e }
+    }
+    if (hit) { attach(hit, v); done.add(v.id) }
+  }
 
-    // 1. Exact: program + series + class number.
-    let hit = key ? byKey.get(key) : undefined
-    if (hit && taken.has(hit.id)) hit = undefined
-    // 2. Fallback: published within 10 days and titles ≥ 85% similar (same channel).
-    if (!hit) {
-      const t = new Date(v.publishedAt).getTime()
-      let best = 0
-      for (const e of episodes) {
-        if (e.kind === 'video' || taken.has(e.id) || programChannel.get(e.programId) !== v.channel) continue
-        if (Math.abs(new Date(e.publishedAt).getTime() - t) > 10 * 864e5) continue
-        const s = similarity(e.rawTitle, v.title)
-        if (s >= 0.85 && s > best) { best = s; hit = e }
-      }
-    }
-    if (hit) {
-      taken.add(hit.id)
-      hit.video = video
-      hit.kind = 'both'
-      if (v.live) hit.live = v.live
-      aliases[`yt:${v.id}`] = hit.id
-      matched++
-      continue
-    }
+  for (const { v, c, key, isLive } of items) {
+    if (done.has(v.id)) continue
     if (!opts.includeVideoOnly && !isLive) continue
+    const video = { id: v.id, durationSec: v.durationSec, thumb: v.thumb }
 
     // 3. Video-only episode in the right series.
     const program = ALL_PROGRAMS.find((p) => p.id === c.programId) ?? ALL_PROGRAMS.find((p) => p.id === YT_DEFAULT_PROGRAM[v.channel])!
