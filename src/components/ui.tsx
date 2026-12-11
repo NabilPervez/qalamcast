@@ -26,6 +26,7 @@ const ICONS: Record<string, ReactNode> = {
   video: <><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m17 10 4-2.5v9L17 14z" /></>,
   journal: <><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M9.5 8.5h5.5M9.5 12h5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
   note: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />,
+  heart: <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />,
   more: <><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></>,
 }
 

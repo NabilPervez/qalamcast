@@ -39,7 +39,7 @@ export default function Home() {
           <div className="eyebrow">Roots × Qalam</div>
           <h1 className="serif brand">Qalam <em>Cast</em></h1>
         </div>
-        <Link to="/settings" className="icon-btn" aria-label="Settings"><Icon name="settings" /></Link>
+        <div className="head-actions"><Link to="/donate" className="icon-btn donate-btn" aria-label="Donate"><Icon name="heart" /></Link><Link to="/settings" className="icon-btn" aria-label="Settings"><Icon name="settings" /></Link></div>
       </header>
 
       {cont.length > 0 && (

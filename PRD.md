@@ -111,7 +111,7 @@ Settings { speed, skipBack: 15, skipFwd: 30, autoplayNext, lastSeenAt }
 6. **Now Playing sheet:** scrubber, −15 / ▶ / +30, previous/next class, speed from 0.75× to 2× (remembered per series), sleep timer, Watch on YouTube, Up Next.
 7. **Library:** In progress / Completed / History.
 8. **Search:** Fuse.js over episodes, series, speakers and surah names.
-9. **Settings:** skip intervals, default speed, autoplay next, export/import, attribution and support links (rootsdfw.org/sustain, supportqalam.com).
+9. **Settings:** skip intervals, default speed, autoplay next, export/import, attribution and support links (rootsdfw.org/sustain, qalam.institute/support).
 
 **Media Session:** title = class, artist = speaker, album = series, plus artwork. Handlers cover play, pause, seek ±, seekto, and previous/next class. Throttle `setPositionState` updates. Use a plain `<audio>` element and avoid Web Audio, because WebKit suspends it when the iPhone locks.
 

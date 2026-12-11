@@ -16,6 +16,7 @@ import Search from './pages/Search'
 import Journal from './pages/Journal'
 import { useNotes } from './store/notes'
 import Settings from './pages/Settings'
+import Donate from './pages/Donate'
 
 const VideoSheet = lazy(() => import('./components/VideoSheet'))
 
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/journal" element={<Journal />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/donate" element={<Donate />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

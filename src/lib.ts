@@ -43,7 +43,7 @@ export function speakerNames(data: Indexed, ids: string[]): string {
 }
 
 export const CHANNEL_LABEL = { roots: 'Roots', qalam: 'Qalam' } as const
-export const SUPPORT = { roots: 'https://rootsdfw.org/sustain', qalam: 'https://supportqalam.com' } as const
+export const SUPPORT = { roots: 'https://www.rootsdfw.org/sustain', qalam: 'https://www.qalam.institute/support' } as const
 
 /** Short speaker name without honorific, for chips. */
 export function shortName(name: string): string {

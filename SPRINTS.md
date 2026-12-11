@@ -78,3 +78,7 @@
 9. **Layout (Sprint 8).** PRD §8 describes a phone layout only (4 bottom tabs, Settings behind the Home header). Built: a sidebar/rail with Settings as a nav item at ≥768px, and the Home header hidden on desktop because the sidebar carries the brand. Reason: tablet and desktop support was requested on 11 Dec 2026.
 10. **Journal replaces the Search tab (Sprint 9).** PRD §8 has 4 tabs with Search as one of them. Built: Journal takes that slot and Search moves to an icon in Browse. Reason: requested on 11 Dec 2026. The video sheet has no Note button yet; notes are added from the audio Now Playing sheet.
 
+
+## Dec 11 2026: Donate page
+- Heart icon top-right on Home and Browse (phone/tablet); Donate in sidebar on tablet/desktop. `/donate` page with CTAs to rootsdfw.org/sustain and qalam.institute/support.
+- Deviation: Qalam support link changed from supportqalam.com to qalam.institute/support at Nabil's request (PRD updated).

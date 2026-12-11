@@ -34,7 +34,7 @@ export function Sidebar() {
     <aside className="sidebar" aria-label="Main">
       <div className="side-brand serif">Qalam <em>Cast</em></div>
       <nav className="side-nav">
-        {[...NAV, ['/settings', 'settings', 'Settings'] as [string, string, string]].map(([to, icon, label]) => (
+        {([...NAV, ['/donate', 'heart', 'Donate'], ['/settings', 'settings', 'Settings']] as [string, string, string][]).map(([to, icon, label]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : '')} title={label}>
             <Icon name={icon} size={22} /><span>{label}</span>
           </NavLink>

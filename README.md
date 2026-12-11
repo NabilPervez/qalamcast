@@ -21,7 +21,7 @@ Audio streams **directly from the official podcast RSS feeds** that Roots and Qa
 | feed.podbean.com/exploringthequran | Exploring the Quran for Women (Ust. Fatima Lette) |
 | feeds.feedburner.com/qalaminstitute/podcast | Qalam Institute Podcast (Tafsīr, Stories of the Companions, The Names…) |
 
-Please support them: [Roots](https://rootsdfw.org/sustain) · [Qalam](https://supportqalam.com).
+Please support them: [Roots](https://www.rootsdfw.org/sustain) · [Qalam](https://www.qalam.institute/support).
 
 ## How it works
 ```
