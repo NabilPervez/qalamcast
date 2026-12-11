@@ -39,7 +39,7 @@ export function parseFeed(xml: string, feed: FeedConfig): ParsedFeed {
   return { feed, image, items }
 }
 
-function hash(s: string): string {
+export function hash(s: string): string {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
   return (h >>> 0).toString(36)
@@ -101,6 +101,8 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
         audioUrl: item.audioUrl,
         link: item.link,
         classifiedBy: c.byRule ? 'rule' : 'fallback',
+        key: c.number !== undefined ? `${program.id}|${seriesKey(c.seriesTitle)}|${c.number}` : undefined,
+        kind: 'audio',
       })
     }
   }

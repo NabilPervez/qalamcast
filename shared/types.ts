@@ -36,9 +36,38 @@ export interface Episode {
   publishedAt: string
   durationSec: number
   speakerIds: string[]
+  /** Podcast audio URL. Empty string for video-only episodes. */
   audioUrl: string
   link?: string
   classifiedBy: 'rule' | 'fallback'
+  /** Match key `program|seriesKey|number`, used to pair podcast and YouTube versions. */
+  key?: string
+  /** Defaults to 'audio' when missing (catalogs from v0.2). */
+  kind?: 'audio' | 'video' | 'both'
+  video?: { id: string; durationSec: number; thumb?: string }
+  live?: LiveInfo
+}
+
+export interface LiveInfo { state: 'upcoming' | 'live' | 'replay'; startsAt?: string }
+
+export interface YtVideo {
+  id: string
+  channel: ChannelId
+  title: string
+  publishedAt: string
+  durationSec: number
+  thumb?: string
+  /** Titles of the (non-excluded) playlists this video is in. */
+  playlists: string[]
+  live?: LiveInfo
+  embeddable?: boolean
+}
+
+export interface YtCatalog {
+  disabled?: boolean
+  generatedAt: string
+  videos: YtVideo[]
+  errors: string[]
 }
 
 export interface Catalog {

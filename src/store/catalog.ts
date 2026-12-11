@@ -1,6 +1,9 @@
 import { create } from 'zustand'
 import { get as idbGet, set as idbSet } from 'idb-keyval'
 import type { Catalog, Episode, Series, Speaker, Program } from '../../shared/types'
+import { merge } from '../../shared/merge'
+import { useYouTube } from './youtube'
+import { useProgress } from './progress'
 
 // Committed snapshot (data/catalog.json, written by the daily GitHub Action). Optional.
 const snapshots = import.meta.glob<{ default: Catalog }>('../../data/catalog.json', { eager: true })
@@ -33,6 +36,8 @@ function index(catalog: Catalog): Indexed {
 }
 
 interface CatalogState {
+  /** Podcast-only catalog (v0.2). YouTube is merged on top in memory. */
+  podcast: Catalog | null
   data: Indexed | null
   status: 'loading' | 'ready' | 'offline' | 'error'
   source: 'live' | 'cache' | 'snapshot' | 'fixture' | null
@@ -42,7 +47,23 @@ interface CatalogState {
   refresh: () => Promise<{ added: number } | null>
 }
 
+/** Podcast catalog + YouTube (when available) → indexed catalog for the screens. */
+function build(podcast: Catalog): Indexed {
+  const { yt, live } = useYouTube.getState()
+  if (!yt && !live) return index(podcast)
+  try {
+    const { includeVideoOnly, showShorts } = useProgress.getState().settings
+    const r = merge(podcast, yt, live, { includeVideoOnly, showShorts })
+    if (Object.keys(r.aliases).length) useProgress.getState().applyAliases(r.aliases)
+    return index(r.catalog)
+  } catch (e) {
+    console.warn('YouTube merge failed; showing podcast only', e)
+    return index(podcast)
+  }
+}
+
 export const useCatalog = create<CatalogState>((set, get) => ({
+  podcast: null,
   data: null,
   status: 'loading',
   source: null,
@@ -50,20 +71,21 @@ export const useCatalog = create<CatalogState>((set, get) => ({
   refreshing: false,
   load: async () => {
     const cached = await idbGet<Catalog>('catalog').catch(() => undefined)
-    if (cached) set({ data: index(cached), status: 'ready', source: 'cache' })
+    if (cached) set({ podcast: cached, data: build(cached), status: 'ready', source: 'cache' })
     try {
       const res = await fetch('/api/catalog', { headers: { accept: 'application/json' } })
       if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new Error(`HTTP ${res.status}`)
       const live = (await res.json()) as Catalog
       if (!live.episodes?.length) throw new Error('empty catalog')
-      set({ data: index(live), status: 'ready', source: 'live', fetchedAt: Date.now() })
+      set({ podcast: live, data: build(live), status: 'ready', source: 'live', fetchedAt: Date.now() })
       idbSet('catalog', live).catch(() => {})
     } catch {
       if (cached) return set({ status: navigator.onLine ? 'ready' : 'offline' })
-      if (SNAPSHOT) return set({ data: index(SNAPSHOT), status: 'ready', source: 'snapshot' })
+      if (SNAPSHOT) return set({ podcast: SNAPSHOT, data: build(SNAPSHOT), status: 'ready', source: 'snapshot' })
       if (import.meta.env.DEV) {
         const { fixture } = await import('../dev/fixture')
-        return set({ data: index(fixture()), status: 'ready', source: 'fixture' })
+        const fx = fixture()
+        return set({ podcast: fx, data: build(fx), status: 'ready', source: 'fixture' })
       }
       set({ status: 'error' })
     }
@@ -72,12 +94,13 @@ export const useCatalog = create<CatalogState>((set, get) => ({
     if (get().refreshing) return null
     set({ refreshing: true })
     const before = new Set<string>(get().data?.catalog.episodes.map((e) => e.id) ?? [])
+    useYouTube.getState().load()
     try {
       const res = await fetch('/api/catalog', { cache: 'no-store' })
       if (!res.ok) throw new Error()
       const live = (await res.json()) as Catalog
       if (!live.episodes?.length) throw new Error()
-      set({ data: index(live), status: 'ready', source: 'live', fetchedAt: Date.now(), refreshing: false })
+      set({ podcast: live, data: build(live), status: 'ready', source: 'live', fetchedAt: Date.now(), refreshing: false })
       idbSet('catalog', live).catch(() => {})
       return { added: live.episodes.filter((e) => !before.has(e.id)).length }
     } catch {
@@ -88,3 +111,10 @@ export const useCatalog = create<CatalogState>((set, get) => ({
 }))
 
 export const useData = () => useCatalog((s) => s.data)
+
+// Re-merge when YouTube data or the Sources settings change.
+function rebuild() { const p = useCatalog.getState().podcast; if (p) useCatalog.setState({ data: build(p) }) }
+useYouTube.subscribe((s, prev) => { if (s.yt !== prev.yt || s.live !== prev.live) rebuild() })
+useProgress.subscribe((s, prev) => {
+  if (s.settings.includeVideoOnly !== prev.settings.includeVideoOnly || s.settings.showShorts !== prev.settings.showShorts) rebuild()
+})

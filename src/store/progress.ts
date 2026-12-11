@@ -2,7 +2,15 @@ import { create } from 'zustand'
 import { get as idbGet, set as idbSet } from 'idb-keyval'
 
 export interface Progress { pos: number; dur: number; done: boolean; at: number }
-export interface Settings { speed: number; skipBack: number; skipFwd: number; autoplayNext: boolean; seriesSpeed: Record<string, number> }
+export interface Settings {
+  speed: number; skipBack: number; skipFwd: number; autoplayNext: boolean; seriesSpeed: Record<string, number>
+  /** Sources (YouTube). */
+  includeVideoOnly: boolean; showShorts: boolean
+  /** Per-program "Prefer video when available". Default off everywhere so background audio keeps working. */
+  preferVideo: Record<string, boolean>
+  /** Per-episode audio↔video offset correction in seconds (from the Sync ±10s nudge). */
+  videoOffsets: Record<string, number>
+}
 
 interface State {
   ready: boolean
@@ -15,9 +23,11 @@ interface State {
   setDone: (ids: string[], done: boolean) => void
   updateSettings: (p: Partial<Settings>) => void
   importAll: (data: { progress?: Record<string, Progress>; settings?: Partial<Settings> }) => void
+  /** Move progress from video-only ids (yt:<id>) to the podcast episode they now match. */
+  applyAliases: (aliases: Record<string, string>) => void
 }
 
-export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {} }
+export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {}, includeVideoOnly: true, showShorts: false, preferVideo: {}, videoOffsets: {} }
 
 export const isComplete = (pos: number, dur: number) => dur > 0 && (pos >= dur * 0.95 || dur - pos < 60)
 
@@ -75,5 +85,18 @@ export const useProgress = create<State>((set, get) => ({
     for (const [id, p] of Object.entries(data.progress ?? {})) if (!merged[id] || merged[id].at < p.at) merged[id] = p
     set({ progress: merged, settings: { ...get().settings, ...data.settings } })
     persist(get)
+  },
+  applyAliases: (aliases) => {
+    const progress = get().progress
+    let next: Record<string, Progress> | null = null
+    for (const [from, to] of Object.entries(aliases)) {
+      const p = progress[from]
+      if (!p) continue
+      next ??= { ...progress }
+      const cur = next[to]
+      if (!cur || cur.at < p.at || (p.done && !cur.done)) next[to] = { ...p, done: p.done || !!cur?.done }
+      delete next[from]
+    }
+    if (next) { set({ progress: next }); persist(get) }
   },
 }))

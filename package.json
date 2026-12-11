@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "fast-xml-parser": "^5.12.1",
     "fuse.js": "^7.5.0",
     "idb-keyval": "^6.3.0",

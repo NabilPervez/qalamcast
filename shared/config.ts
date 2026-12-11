@@ -57,3 +57,29 @@ export const SERIES_RENAMES: Record<string, string> = {
 
 /** A series with no new class in this many days is treated as complete. */
 export const ONGOING_DAYS = 21
+
+/** YouTube channels. Handles/usernames are resolved to channel ids at runtime; set `id` to skip the lookup. */
+export const YT_CHANNELS: { channel: ChannelId; id?: string; handles: string[]; usernames: string[] }[] = [
+  { channel: 'roots', handles: ['@RootsDFW', '@RootsCommunity', '@rootscommunitydfw'], usernames: ['rootsdfw'] },
+  { channel: 'qalam', handles: ['@QalamInstitute', '@qalaminstitute'], usernames: ['qalaminstitute'] },
+]
+
+/** Non-lecture playlists to skip: kids/teen programs, promos, trailers, fundraisers, announcements. */
+export const YT_EXCLUDE = {
+  keywords: ['bloom', 'legacy', 'heroes of islam', 'teen talk', 'goat', 'kids', 'children', 'youth', 'promo', 'trailer', 'fundrais', 'announcement', 'shorts', 'clips', 'highlights', 'ramadan appeal', 'launchgood', 'sustain'],
+  playlistIds: [] as string[],
+}
+
+/** Playlists that only repeat other playlists (ignored for series naming, videos still count). */
+export const YT_AGGREGATE_PLAYLISTS = ['all uploads', 'uploads', 'all videos', 'full lectures', 'livestreams', 'live streams', 'popular']
+
+/** Videos shorter than this are treated as Shorts/clips and hidden unless "Show Shorts" is on. */
+export const MIN_VIDEO_SEC = 180
+
+/** Default program for YouTube videos whose title has no program prefix. */
+export const YT_DEFAULT_PROGRAM: Record<ChannelId, string> = { roots: 'roots-talks', qalam: 'qalam' }
+
+/** Programs that only exist on YouTube (added to the catalog when they have videos). */
+export const YT_PROGRAMS: ProgramDef[] = [
+  { id: 'roots-talks', channel: 'roots', title: 'Roots Talks', prefixes: [] },
+]
