@@ -211,3 +211,6 @@ input, select { font: inherit; color: inherit; }
 .toast { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--dock) + 90px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 420px); display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--slate-2); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); font-size: 13.5px; }
 .toast span { flex: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.pill:disabled { opacity: 0.5; }
+.setting > span:first-child { line-height: 1.35; }

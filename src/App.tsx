@@ -39,6 +39,15 @@ export default function App() {
   const ready = useProgress((s) => s.ready)
   useEffect(() => { init(); load() }, [init, load])
   useEffect(() => { if (data && ready) restoreLast() }, [data, ready])
+  // Coming back to the app: pull new episodes if the catalog is older than 15 minutes.
+  useEffect(() => {
+    const onVis = () => {
+      const { fetchedAt, refresh } = useCatalog.getState()
+      if (document.visibilityState === 'visible' && (!fetchedAt || Date.now() - fetchedAt > 15 * 60000)) refresh()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
 
   if (!data || !ready) {
     return (

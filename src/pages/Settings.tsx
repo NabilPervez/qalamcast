@@ -3,11 +3,19 @@ import { useCatalog } from '../store/catalog'
 import { useProgress } from '../store/progress'
 import { PageHeader, SerifTitle } from '../components/ui'
 import { SUPPORT } from '../lib'
+import { useUpdate } from '../store/update'
 
 export default function Settings() {
   const { settings, updateSettings, progress, importAll } = useProgress()
   const { catalog } = useCatalog((s) => s.data!)
   const source = useCatalog((s) => s.source)
+  const { refresh, refreshing, fetchedAt } = useCatalog()
+  const upd = useUpdate()
+  const [epMsg, setEpMsg] = useState('')
+  const checkEpisodes = async () => {
+    const r = await refresh()
+    setEpMsg(r === null ? 'Couldn’t reach the feeds. Try again when online.' : r.added ? `${r.added} new episode${r.added > 1 ? 's' : ''} added.` : 'You’re up to date.')
+  }
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
 
@@ -47,6 +55,20 @@ export default function Settings() {
         </label>
       </div>
 
+      <h3 className="eyebrow settings-h">Updates</h3>
+      <div className="settings">
+        <div className="setting">
+          <span>App version {__APP_VERSION__}<br /><span className="muted small">{upd.needRefresh ? 'A new version is ready' : upd.lastChecked ? 'You have the latest version' : 'Checks automatically every hour'}</span></span>
+          {upd.needRefresh
+            ? <button className="pill active" onClick={() => upd.apply?.()}>Update now</button>
+            : <button className="pill" onClick={upd.check} disabled={upd.checking || !upd.registration}>{upd.checking ? 'Checking…' : 'Check'}</button>}
+        </div>
+        <div className="setting">
+          <span>Episodes<br /><span className="muted small">{epMsg || `Updated ${new Date(fetchedAt ?? catalog.generatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`}</span></span>
+          <button className="pill" onClick={checkEpisodes} disabled={refreshing}>{refreshing ? 'Checking…' : 'Refresh'}</button>
+        </div>
+      </div>
+
       <h3 className="eyebrow settings-h">Backup</h3>
       <div className="settings">
         <button className="setting" onClick={exportData}><span>Export progress</span><span className="muted small">{Object.keys(progress).length} episodes</span></button>
@@ -61,7 +83,6 @@ export default function Settings() {
         <p><a href={SUPPORT.roots} target="_blank" rel="noreferrer">Support Roots ↗</a> · <a href={SUPPORT.qalam} target="_blank" rel="noreferrer">Support Qalam ↗</a></p>
         <p>Catalog: {catalog.episodes.length} classes in {catalog.series.length} series · updated {new Date(catalog.generatedAt).toLocaleString()} · source: {source}</p>
         {catalog.errors.length > 0 && <p>Feed issues: {catalog.errors.join('; ')}</p>}
-        <p>v{__APP_VERSION__}</p>
       </div>
     </div>
   )
