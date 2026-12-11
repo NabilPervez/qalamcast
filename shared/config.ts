@@ -23,12 +23,14 @@ export interface ProgramDef {
   /** Title prefixes (lowercase, normalized) that identify this program. */
   prefixes: string[]
   defaultSpeaker?: string
+  /** Every class in this program includes this speaker (other speakers are kept as guests). */
+  alwaysSpeaker?: string
   schedule?: string
 }
 
 export const PROGRAMS: ProgramDef[] = [
   { id: 'heartwork', channel: 'roots', title: 'Heartwork', prefixes: ['heartwork'], defaultSpeaker: 'abdelrahman-murphy', schedule: 'Mondays' },
-  { id: 'thirty-up', channel: 'roots', title: 'Thirty & Up', prefixes: ['thirty & up', 'thirty and up', 'thirty &amp; up'], defaultSpeaker: 'abdelrahman-murphy', schedule: 'Tuesdays' },
+  { id: 'thirty-up', channel: 'roots', title: 'Thirty & Up', prefixes: ['thirty & up', 'thirty and up', 'thirty &amp; up'], defaultSpeaker: 'abdelrahman-murphy', alwaysSpeaker: 'abdelrahman-murphy', schedule: 'Tuesdays' },
   { id: 'soul-food', channel: 'roots', title: 'Soul Food', prefixes: ['soul food for college students', 'soul food'], defaultSpeaker: 'safi-khan', schedule: 'Thursdays' },
   { id: 'exploring-quran', channel: 'roots', title: 'Exploring the Quran', prefixes: ['exploring the quran for women', "exploring the qur'an for women", 'exploring the quran'], defaultSpeaker: 'fatima-lette', schedule: 'Sundays' },
   { id: 'qalam', channel: 'qalam', title: 'Qalam Podcast', prefixes: [] },
@@ -41,8 +43,8 @@ export const SPEAKERS: { id: string; name: string; aliases: string[]; photo?: st
   { id: 'abdulnasir-jangda', name: 'Shaykh AbdulNasir Jangda', aliases: ['abdulnasir jangda', 'abdul nasir jangda', 'jangda'] },
   { id: 'hussain-kamani', name: 'Mufti Hussain Kamani', aliases: ['hussain kamani', 'kamani'] },
   { id: 'fatima-lette', name: 'Ustadha Fatima Lette', aliases: ['fatima lette', 'lette'] },
-  { id: 'mikaeel-smith', name: 'Shaykh Mikaeel Ahmed Smith', aliases: ['mikaeel ahmed smith', 'mikaeel smith'] },
-  { id: 'safi-khan', name: 'Safi Khan', aliases: ['safi khan'] },
+  { id: 'mikaeel-smith', name: 'Shaykh Mikaeel Ahmed Smith', aliases: ['mikaeel ahmed smith', 'mikaeel smith', 'mikaeel'] },
+  { id: 'safi-khan', name: 'Safi Khan', aliases: ['safi khan', 'safii khan', 'safii', 'safi'] },
   { id: 'ahmed-billoo', name: 'Shaykh Ahmed Billoo', aliases: ['ahmed billoo', 'billoo'] },
   { id: 'naeem-baig', name: 'Ustadh Naeem Baig', aliases: ['naeem baig'] },
   { id: 'suhaib-webb', name: 'Imam Suhaib Webb', aliases: ['suhaib webb'] },

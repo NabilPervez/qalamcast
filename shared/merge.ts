@@ -1,7 +1,7 @@
 // Merge the YouTube catalog into the podcast catalog (pure; runs on the client).
 // Podcast audio is the base. YouTube adds `video` to matched episodes and adds video-only episodes.
 import { MIN_VIDEO_SEC, ONGOING_DAYS, PROGRAMS, YT_DEFAULT_PROGRAM, YT_PROGRAMS } from './config'
-import { classify, decode, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
+import { classify, withAlways, decode, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
 import { hash } from './build'
 import type { Catalog, Episode, Series, YtCatalog, YtVideo } from './types'
 
@@ -126,7 +126,7 @@ export function merge(podcast: Catalog, yt: YtCatalog | null | undefined, opts: 
       s = { id: sid, programId: program.id, channel: program.channel, title: display, speakerIds: [], status: 'complete', firstDate: v.publishedAt, lastDate: v.publishedAt, episodeCount: 0, hue: parseInt(hash(sid), 36) % 360 }
       series.set(sid, s)
     }
-    const spk = c.speakers.map(resolveSpeaker)
+    const spk = withAlways(c.speakers, program.id).map(resolveSpeaker)
     if (!spk.length) {
       const def = PROGRAMS.find((p) => p.id === program.id)?.defaultSpeaker
       const known = def && podcast.speakers.find((x) => x.id === def)

@@ -157,6 +157,7 @@ export function classify(rawTitle: string, feed: FeedConfig, publishedAt: string
       }
     }
     if (!sub || GENERIC_SUBS.has(normalize(sub))) sub = 'Early Sessions'
+    withAlways(speakers, p.id)
     if (!speakers.length && p.defaultSpeaker) speakers.push(SPEAKERS.find((s) => s.id === p.defaultSpeaker)!.name)
     return {
       programId: p.id,
@@ -214,4 +215,12 @@ function pullSpeakers(t: string): { text: string; speakers: string[] } {
   const dash = text.match(/^(.+?)\s+[-–]\s+((?:ustadh|ustadha|shaykh|sheikh|mufti|imam|dr\.?)\s.+)$/i)
   if (dash) { text = dash[1]; speakers.push(...splitSpeakers(dash[2])) }
   return { text, speakers }
+}
+
+/** Programs with a fixed main teacher (e.g. Thirty & Up → Ustadh Murphy): make sure that speaker is listed first. */
+export function withAlways(names: string[], programId: string): string[] {
+  const id = PROGRAMS.find((p) => p.id === programId)?.alwaysSpeaker
+  const sp = id && SPEAKERS.find((s) => s.id === id)
+  if (sp && !names.some((n) => resolveSpeaker(n).id === sp.id)) names.unshift(sp.name)
+  return names
 }

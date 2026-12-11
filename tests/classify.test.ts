@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { classify, resolveSpeaker, seriesKey } from '../shared/classify'
+import { classify, withAlways, resolveSpeaker, seriesKey } from '../shared/classify'
 import { buildCatalog, parseFeed } from '../shared/build'
 import { FEEDS } from '../shared/config'
 
@@ -180,5 +180,18 @@ describe('qalam overrides', () => {
     const q = FEEDS.find((x) => x.id === 'qalam')!
     const xml = `<rss><channel><item><title>The Beloved – The Prophet PBUH as a guide</title><guid>b1</guid><pubDate>2026-01-01T00:00:00Z</pubDate><enclosure url="b.mp3"/></item><item><title>The Beloved – Part 1</title><guid>b2</guid><pubDate>2026-01-02T00:00:00Z</pubDate><enclosure url="c.mp3"/></item></channel></rss>`
     expect(buildCatalog([parseFeed(xml, q)]).series[0].title).toBe('The Beloved')
+  })
+})
+
+describe('speaker fixes (11 Dec 2026)', () => {
+  it('bare Mikaeel and Safii resolve to canonical speakers', () => {
+    expect(resolveSpeaker('Mikaeel').id).toBe('mikaeel-smith')
+    expect(resolveSpeaker('Safii').id).toBe('safi-khan')
+    expect(resolveSpeaker('Safii Khan').id).toBe('safi-khan')
+  })
+  it('Thirty & Up always includes Ustadh Murphy', () => {
+    expect(withAlways(['Ustadh Naeem Baig'], 'thirty-up').map((n) => resolveSpeaker(n).id)).toEqual(['abdelrahman-murphy', 'naeem-baig'])
+    expect(withAlways(['Ustadh AbdelRahman Murphy'], 'thirty-up')).toHaveLength(1)
+    expect(withAlways([], 'heartwork')).toEqual([])
   })
 })

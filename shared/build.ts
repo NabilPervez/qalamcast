@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser'
 import { FEEDS, PROGRAMS, OVERRIDES, ONGOING_DAYS, type FeedConfig } from './config'
-import { classify, decode, knownSpeaker, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
+import { classify, withAlways, decode, knownSpeaker, fixTypos, normalize, resolveSpeaker, seriesKey, slugify } from './classify'
 import type { Catalog, Episode, Program, Series, Speaker } from './types'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', isArray: (name) => name === 'item' })
@@ -80,9 +80,10 @@ export function buildCatalog(parsed: ParsedFeed[], errors: string[] = [], now = 
       if (!c.speakerNames.length && item.tags?.length) {
         for (const t of item.tags) { const k = knownSpeaker(t); if (k && !c.speakerNames.includes(k.name)) c.speakerNames.push(k.name) }
       }
+      const program = PROGRAMS.find((p) => p.id === c.programId) ?? PROGRAMS.find((p) => p.id === feed.defaultProgram)!
+      withAlways(c.speakerNames, program.id)
       const spk = c.speakerNames.map(resolveSpeaker)
       spk.forEach((s) => { if (!speakers.has(s.id)) speakers.set(s.id, s) })
-      const program = PROGRAMS.find((p) => p.id === c.programId) ?? PROGRAMS.find((p) => p.id === feed.defaultProgram)!
       const display = fixTypos(c.seriesTitle.split(':')[0].trim())
       const seriesId = `${program.id}--${slugify(seriesKey(c.seriesTitle))}`
       const v = variants.get(seriesId) ?? new Map<string, number>()
