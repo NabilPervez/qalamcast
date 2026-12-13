@@ -1,13 +1,14 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMemo } from 'react'
 import { useData } from '../store/catalog'
-import { Avatar, Icon, SeriesCard, SerifTitle } from '../components/ui'
+import { Avatar, EmptyState, Icon, SeriesCard, SerifTitle, useTitle } from '../components/ui'
 import { CHANNEL_LABEL, shortName } from '../lib'
 import type { ChannelId } from '../../shared/types'
 
 type Tab = 'series' | 'speakers' | 'programs'
 
 export default function Browse() {
+  useTitle('Browse')
   const data = useData()!
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab) || 'series'
@@ -28,13 +29,13 @@ export default function Browse() {
   return (
     <div className="page">
       <header className="home-head"><div><div className="eyebrow">Library of classes</div><SerifTitle text="Browse all" as="h1" className="brand" /></div><div className="head-actions"><Link to="/search" className="icon-btn search-btn" aria-label="Search"><Icon name="search" /></Link><Link to="/donate" className="icon-btn donate-btn" aria-label="Donate"><Icon name="heart" /></Link></div></header>
-      <div className="seg" role="tablist">
+      <div className="seg" role="tablist" aria-label="Browse by">
         {(['series', 'speakers', 'programs'] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setP('tab', t)}>{t[0].toUpperCase() + t.slice(1)}</button>)}
       </div>
 
       {tab === 'series' && (
         <>
-          <div className="pill-row filters">
+          <div className="pill-row filters scroll-row" role="group" aria-label="Filters">
             <button className={`pill ${!channel ? 'active' : ''}`} onClick={() => setP('ch', null)}>All</button>
             {(['roots', 'qalam'] as ChannelId[]).map((c) => <button key={c} className={`pill ${channel === c ? 'active' : ''}`} onClick={() => setP('ch', channel === c ? null : c)}>{CHANNEL_LABEL[c]}</button>)}
             <span className="pill-sep" />
@@ -42,7 +43,7 @@ export default function Browse() {
             <button className={`pill ${status === 'complete' ? 'active' : ''}`} onClick={() => setP('st', status === 'complete' ? null : 'complete')}>Complete</button>
           </div>
           <div className="grid">{series.map((s) => <SeriesCard key={s.id} series={s} />)}</div>
-          {!series.length && <p className="muted empty">No series match these filters.</p>}
+          {!series.length && <EmptyState icon="browse" title="No series match" action={<button className="pill" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}>Try another source or status.</EmptyState>}
         </>
       )}
 

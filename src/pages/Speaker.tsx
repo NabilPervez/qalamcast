@@ -1,12 +1,13 @@
 import { useParams } from 'react-router-dom'
 import { useData } from '../store/catalog'
-import { Avatar, PageHeader, Section, SeriesCard, SerifTitle } from '../components/ui'
+import { Avatar, PageHeader, Section, SeriesCard, SerifTitle, useTitle } from '../components/ui'
 import { EpisodeRow } from '../components/player'
 
 export default function SpeakerPage() {
   const { id = '' } = useParams()
   const data = useData()!
   const speaker = data.speakers.get(id)
+  useTitle(speaker?.name)
   if (!speaker) return <div className="page"><PageHeader back /><p className="muted empty">Speaker not found.</p></div>
   const series = data.catalog.series.filter((s) => s.speakerIds.includes(id))
   // A series is "theirs" when they speak in most classes; otherwise list just their guest classes.

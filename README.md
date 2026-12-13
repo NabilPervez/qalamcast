@@ -8,6 +8,11 @@ A personal, audio-first PWA for classes from **Roots Community** and **Qalam Ins
 - **Always current.** The catalog is built live from the official feeds and cached for 30 minutes.
 - **Offline.** The installable PWA shows your saved catalog and progress without a network connection.
 
+## Install, offline and sharing
+- **Install:** Chrome/Edge show an install prompt with screenshots; on iPhone use Share → Add to Home Screen. Long-press the icon for Library, Journal and Browse shortcuts.
+- **Offline:** the app shell, fonts and your catalog cache are precached; your progress, notes and library live in IndexedDB.
+- **Link previews and SEO:** canonical, Open Graph/X tags, JSON-LD, `robots.txt` and a generated `sitemap.xml` (every series and speaker). Set `VITE_SITE_URL` if the site moves to a custom domain. Regenerate the share card from `scripts/og.html` and the icons with `node scripts/icons.mjs`.
+
 ## Where the content comes from
 Audio streams **directly from the official podcast RSS feeds** that Roots and Qalam publish for podcast apps. Nothing is downloaded or re-hosted.
 

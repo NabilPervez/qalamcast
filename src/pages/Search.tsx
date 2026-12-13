@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react'
 import Fuse from 'fuse.js'
 import { Link } from 'react-router-dom'
 import { useData } from '../store/catalog'
-import { Avatar, PageHeader, SeriesCard, SerifTitle } from '../components/ui'
+import { Avatar, EmptyState, Icon, PageHeader, SeriesCard, SerifTitle, useTitle } from '../components/ui'
 import { EpisodeRow } from '../components/player'
 import { shortName } from '../lib'
 
 const strip = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 export default function Search() {
+  useTitle('Search')
   const data = useData()!
   const [q, setQ] = useState('')
   const fuse = useMemo(() => {
@@ -24,13 +25,13 @@ export default function Search() {
     <div className="page">
       <PageHeader back />
       <header className="home-head"><div><div className="eyebrow">Find a class</div><SerifTitle text="Search everything" as="h1" className="brand" /></div></header>
-      <input className="search-input" type="search" placeholder="Series, speaker, surah…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+      <div className="search-wrap"><Icon name="search" size={18} /><input className="search-input" type="search" inputMode="search" enterKeyHint="search" placeholder="Series, speaker, surah…" aria-label="Search classes" value={q} onChange={(e) => setQ(e.target.value)} autoFocus /></div>
       {speakers.length > 0 && (
         <div className="chips search-chips">{speakers.map((s) => <Link key={s.id} to={`/speaker/${s.id}`} className="chip"><Avatar name={s.name} photo={s.photo} size={22} />{shortName(s.name)}</Link>)}</div>
       )}
       {series.length > 0 && <div className="grid">{series.map((s) => <SeriesCard key={s.id} series={s} />)}</div>}
       {eps.length > 0 && <div className="list">{eps.map((e) => <EpisodeRow key={e.id} e={e} showSeries />)}</div>}
-      {term.length > 1 && !eps.length && !series.length && !speakers.length && <p className="muted empty">No matches for “{q}”.</p>}
+      {term.length > 1 && !eps.length && !series.length && !speakers.length && <EmptyState icon="search" title={`No matches for “${q.trim()}”`}>Check the spelling, or try a surah, a series or a speaker.</EmptyState>}
       {!term && <p className="muted empty">Try “Qaf”, “Ghazali”, “Messenger” or a speaker’s name.</p>}
     </div>
   )

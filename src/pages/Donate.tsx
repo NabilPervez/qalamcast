@@ -1,4 +1,4 @@
-import { PageHeader, Icon, SerifTitle } from '../components/ui'
+import { PageHeader, Icon, SerifTitle, useTitle } from '../components/ui'
 import { SUPPORT } from '../lib'
 
 const ORGS = [
@@ -7,6 +7,7 @@ const ORGS = [
 ] as const
 
 export default function Donate() {
+  useTitle('Support the teachers')
   return (
     <div className="page">
       <PageHeader back />

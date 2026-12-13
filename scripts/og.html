@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Open Graph card source (1200×630). Re-render to public/og.png with any headless browser at 1200×630, e.g.
+     npx playwright screenshot --viewport-size=1200,630 scripts/og.html public/og.png -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'IS'; src: url(../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
+@font-face { font-family: 'IS'; font-style: italic; src: url(../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
+@font-face { font-family: 'Inter'; font-weight: 100 900; src: url(../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2); }
+:root { --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23F4EDE3' stroke-width='1'%3E%3Crect x='12' y='12' width='20' height='20'/%3E%3Crect x='12' y='12' width='20' height='20' transform='rotate(45 22 22)'/%3E%3Cpath d='M0 22h7.9M36.1 22H44M22 0v7.9M22 36.1V44'/%3E%3C/g%3E%3C/svg%3E"); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; font-family: Inter; color: #F4EDE3;
+  background: radial-gradient(60% 90% at 85% 110%, rgba(228,107,46,.45), transparent 60%), radial-gradient(80% 80% at 10% -10%, #2b3d57, #16202E 65%); position: relative; }
+body::before { content: ''; position: absolute; inset: 0; background: var(--pattern); background-size: 44px; opacity: .05; }
+.left { position: absolute; left: 80px; top: 92px; width: 560px; }
+.mark { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 18px 40px -14px rgba(228,107,46,.7); }
+.eyebrow { margin-top: 36px; font-size: 17px; letter-spacing: .28em; text-transform: uppercase; font-weight: 600; color: rgba(244,237,227,.65); }
+h1 { font-family: IS; font-weight: 400; font-size: 132px; line-height: .95; margin-top: 10px; letter-spacing: -.01em; }
+h1 em { font-style: italic; }
+p { margin-top: 22px; font-size: 27px; line-height: 1.35; color: rgba(244,237,227,.8); }
+.covers { position: absolute; right: 30px; top: 22px; width: 520px; height: 520px; }
+.cover { --h: 220; --sky: calc(mod(var(--h), 110) + 205); --sun: calc(mod(var(--h), 34) + 8);
+  position: absolute; width: 250px; height: 250px; border-radius: 26px; padding: 20px; overflow: hidden; display: flex; flex-direction: column;
+  background: radial-gradient(95% 55% at calc(20% + mod(var(--h), 60) * 1%) 110%, hsl(var(--sun) 95% 70% / .95) 0%, hsl(var(--sun) 85% 56% / .5) 34%, transparent 66%),
+    linear-gradient(180deg, hsl(calc(var(--sky) + 10) 45% 11%) 0%, hsl(var(--sky) 38% 24%) 46%, hsl(calc(var(--sky) + 95) 42% 36%) 80%, hsl(calc(var(--sun) - 2) 70% 52%) 100%);
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.08); }
+.cover::before { content: ''; position: absolute; inset: 0; background: var(--pattern); background-size: 30px; opacity: .08; -webkit-mask-image: linear-gradient(180deg,#000,transparent 62%); }
+.cover small { position: relative; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; color: rgba(244,237,227,.78); }
+.cover b { position: relative; font-family: IS; font-weight: 400; font-size: 52px; line-height: .96; margin-top: 10px; }
+.cover b em { font-style: italic; }
+.cover span { position: relative; margin-top: auto; text-align: right; font-size: 13px; color: rgba(244,237,227,.8); }
+.c1 { left: 10px; top: 20px; transform: rotate(-7deg); --h: 280; }
+.c2 { left: 70px; top: 300px; transform: rotate(-2deg); --h: 189; z-index: 3; }
+.c3 { left: 240px; top: 150px; transform: rotate(6deg); --h: 221; z-index: 2; }
+</style></head><body>
+<div class="left">
+  <img class="mark" src="../public/favicon.svg">
+  <div class="eyebrow">Roots × Qalam</div>
+  <h1>Qalam <em>Cast</em></h1>
+  <p>Every class from Roots Community and Qalam Institute, series by series. Resume anywhere, keep a journal.</p>
+</div>
+<div class="covers">
+  <div class="cover c1"><small>Thirty &amp; Up</small><b>The Secrets of <em>Prayer</em></b><span><strong>Roots</strong> / Thirty &amp; Up</span></div>
+  <div class="cover c2"><small>Qalam Podcast</small><b>The <em>Names</em></b><span><strong>Qalam</strong> / Qalam Podcast</span></div>
+  <div class="cover c3"><small>Heartwork</small><b>The <em>Messenger</em></b><span><strong>Roots</strong> / Heartwork</span></div>
+</div>
+</body></html>

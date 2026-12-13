@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { useCatalog } from './store/catalog'
 import { PlayerBar, Sidebar, Tabs, useShortcuts } from './components/shell'
 import { useProgress } from './store/progress'
@@ -10,20 +10,45 @@ import { UpdateToast } from './components/UpdateToast'
 import Home from './pages/Home'
 import Browse from './pages/Browse'
 import SeriesPage from './pages/Series'
-import SpeakerPage from './pages/Speaker'
-import Library from './pages/Library'
-import Search from './pages/Search'
-import Journal from './pages/Journal'
 import { useNotes } from './store/notes'
 import { useLibrary } from './store/library'
-import Settings from './pages/Settings'
-import Donate from './pages/Donate'
+
+// Secondary screens load on demand (all chunks are precached by the service worker, so they work offline).
+const SpeakerPage = lazy(() => import('./pages/Speaker'))
+const Library = lazy(() => import('./pages/Library'))
+const Search = lazy(() => import('./pages/Search'))
+const Journal = lazy(() => import('./pages/Journal'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Donate = lazy(() => import('./pages/Donate'))
 
 const VideoSheet = lazy(() => import('./components/VideoSheet'))
 
-function ScrollTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+/** New screens start at the top; Back/Forward return to where you were on that screen. */
+const scrollPos = new Map<string, number>()
+let scrollKey = ''
+function ScrollManager() {
+  const loc = useLocation()
+  const type = useNavigationType()
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    // Record continuously: by the time a route change commits, the page may already be shorter.
+    const onScroll = () => { if (scrollKey) scrollPos.set(scrollKey, window.scrollY) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  useEffect(() => {
+    scrollKey = ''
+    const target = type === 'POP' ? scrollPos.get(loc.key) ?? 0 : 0
+    // Lazy screens may need a few frames before they're tall enough to scroll back into place.
+    let tries = 0, raf = 0
+    const go = () => {
+      window.scrollTo(0, target)
+      if (Math.abs(window.scrollY - target) > 2 && tries++ < 30) raf = requestAnimationFrame(go)
+      else scrollKey = loc.key
+    }
+    go()
+    return () => cancelAnimationFrame(raf)
+  }, [loc.key, type])
   return null
 }
 
@@ -50,6 +75,7 @@ export default function App() {
   if (!data || !ready) {
     return (
       <div className="splash">
+        <img src="/favicon.svg" alt="" width="72" height="72" className="splash-mark" />
         <h1 className="serif brand">Qalam <em>Cast</em></h1>
         {status === 'error' ? (
           <><p className="muted">Couldn’t load the class catalog. Check your connection.</p><button className="btn-primary" onClick={load}>Try again</button></>
@@ -60,10 +86,12 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <ScrollTop />
+      <ScrollManager />
+      <a className="skip-link" href="#main">Skip to content</a>
       <Sidebar />
-      <main className="app">
+      <main className="app" id="main">
         {status === 'offline' && <div className="offline-note">Offline: showing your saved catalog</div>}
+        <Suspense fallback={<div className="page page-loading" aria-busy="true"><div className="loader" /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/browse" element={<Browse />} />
@@ -76,6 +104,7 @@ export default function App() {
           <Route path="/donate" element={<Donate />} />
           <Route path="*" element={<Home />} />
         </Routes>
+        </Suspense>
       </main>
       <div className="dock">
         <MiniPlayer />

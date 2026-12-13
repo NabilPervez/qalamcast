@@ -33,6 +33,19 @@ interface State {
 
 export const DEFAULT_SETTINGS: Settings = { speed: 1, skipBack: 15, skipFwd: 30, autoplayNext: true, seriesSpeed: {}, includeVideoOnly: true, showShorts: false, preferVideo: {}, seriesMode: {}, videoOffsets: {}, pauseOnNote: false }
 
+/**
+ * Mark classes finished, or unplayed. Unplayed removes the record entirely: a zeroed record would still
+ * count as "started" and pull the series into Your series / the sidebar after "Mark all unplayed".
+ */
+export function applyDone(progress: Record<string, Progress>, ids: string[], done: boolean, now: number): Record<string, Progress> {
+  const next = { ...progress }
+  for (const id of ids) {
+    if (done) next[id] = { pos: next[id]?.dur ?? 0, dur: next[id]?.dur ?? 0, done: true, at: now }
+    else delete next[id]
+  }
+  return next
+}
+
 export const isComplete = (pos: number, dur: number) => dur > 0 && (pos >= dur * 0.95 || dur - pos < 60)
 
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -75,9 +88,7 @@ export const useProgress = create<State>((set, get) => ({
     persist(get)
   },
   setDone: (ids, done) => {
-    const progress = { ...get().progress }
-    for (const id of ids) progress[id] = { pos: done ? progress[id]?.dur ?? 0 : 0, dur: progress[id]?.dur ?? 0, done, at: Date.now() }
-    set({ progress })
+    set({ progress: applyDone(get().progress, ids, done, Date.now()) })
     persist(get)
   },
   updateSettings: (p) => {

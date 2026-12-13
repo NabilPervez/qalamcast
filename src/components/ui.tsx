@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import type { CSSProperties, ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { Series, Speaker } from '../../shared/types'
 import { useData } from '../store/catalog'
 import { useProgress } from '../store/progress'
@@ -48,7 +48,7 @@ export function SkipIcon({ dir, secs, size = 30 }: { dir: -1 | 1; secs: number; 
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
       <path d={dir < 0 ? 'M16 5a11 11 0 1 1-10.4 7.4' : 'M16 5a11 11 0 1 0 10.4 7.4'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
       <path d={dir < 0 ? 'M16 1.5v7l-5-3.5z' : 'M16 1.5v7l5-3.5z'} fill="currentColor" />
-      <text x="16" y="20.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" fontFamily="Inter, sans-serif">{secs}</text>
+      <text x="16" y="20.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" fontFamily="Inter Variable, Inter, sans-serif">{secs}</text>
     </svg>
   )
 }
@@ -125,10 +125,51 @@ export function SeriesCard({ series, wide }: { series: Series; wide?: boolean })
   )
 }
 
+/** Back inside the app; on a deep link (first page in this tab) go Home instead of leaving the app. */
+export function useBack() {
+  const navigate = useNavigate()
+  return () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/', { replace: true }))
+}
+
+export const DEFAULT_DESCRIPTION = 'Listen to Roots Community and Qalam Institute classes series by series: resume where you left off, track every class, and keep a journal of what you learn.'
+
+/** Sets the tab / task-switcher title and the share description for the current screen. */
+export function useTitle(title?: string, description?: string) {
+  useEffect(() => {
+    document.title = title ? `${title} · Qalam Cast` : 'Qalam Cast · Roots & Qalam classes, series by series'
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description ?? DEFAULT_DESCRIPTION)
+  }, [title, description])
+}
+
+/** Close a popover on outside tap or Escape. */
+export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return
+    const onDown = (ev: Event) => { if (!ref.current?.contains(ev.target as Node)) close() }
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ev.stopPropagation(); close() } }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey, true)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey, true) }
+  }, [ref, open, close])
+}
+
+/** Friendly empty state: icon, title, one line and an optional action. */
+export function EmptyState({ icon, title, children, action }: { icon: string; title: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="empty-state">
+      <span className="empty-icon"><Icon name={icon} size={26} /></span>
+      <p className="serif empty-title">{title}</p>
+      {children && <p className="muted">{children}</p>}
+      {action}
+    </div>
+  )
+}
+
 export function PageHeader({ title, back, right }: { title?: string; back?: boolean; right?: ReactNode }) {
+  const goBack = useBack()
   return (
     <header className="page-header">
-      {back ? <button className="icon-btn" onClick={() => history.back()} aria-label="Back"><Icon name="back" /></button> : <span />}
+      {back ? <button className="icon-btn" onClick={goBack} aria-label="Back"><Icon name="back" /></button> : <span />}
       <div className="page-header-title">{title}</div>
       {right ?? <span />}
     </header>

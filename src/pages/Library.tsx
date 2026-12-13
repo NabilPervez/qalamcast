@@ -3,7 +3,8 @@ import { useData } from '../store/catalog'
 import { useProgress } from '../store/progress'
 import { usePlayer } from '../store/player'
 import { useLibrary, shelfIds, sortShelf, splitFavorites, timeLeft, type Shelf, type SortKey } from '../store/library'
-import { SerifTitle, SeriesCard, Icon } from '../components/ui'
+import { Link } from 'react-router-dom'
+import { EmptyState, SerifTitle, SeriesCard, Icon, useTitle } from '../components/ui'
 import { EpisodeRow } from '../components/player'
 import { CHANNEL_LABEL, fmtDur } from '../lib'
 import type { ChannelId } from '../../shared/types'
@@ -15,16 +16,17 @@ const SORTS: Record<Shelf, [SortKey, string][]> = {
   completed: [['recent', 'Recently finished'], ['series', 'Series'], ['oldest', 'Oldest class']],
   favorites: [['added', 'Recently added'], ['series', 'Series'], ['oldest', 'Oldest class']],
 }
-const EMPTY: Record<Shelf, string> = {
-  progress: 'Nothing in progress. Start a class and it shows up here.',
-  later: 'Your Need to watch list is empty. Tap ⋯ on any class, or the bookmark in Now Playing, to save it for later.',
-  completed: 'Finished classes collect here.',
-  favorites: 'No favorites yet. Tap the heart on a class or a series.',
+const EMPTY: Record<Shelf, [icon: string, title: string, line: string]> = {
+  progress: ['headphones', 'Nothing in progress', 'Start any class and it waits for you here, right where you stopped.'],
+  later: ['bookmark', 'Your list is empty', 'Tap ⋯ on any class, or the bookmark in Now Playing, to save it for later.'],
+  completed: ['check', 'No finished classes yet', 'Classes you finish collect here, with your notes one tap away.'],
+  favorites: ['heart', 'No favorites yet', 'Tap the heart on a class or a series to keep it close.'],
 }
 
 const load = <T,>(k: string, d: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? 'null') as T) ?? d } catch { return d } }
 
 export default function Library() {
+  useTitle('Library')
   const data = useData()!
   const progress = useProgress((s) => s.progress)
   const marks = useLibrary((s) => s.episodes)
@@ -53,7 +55,7 @@ export default function Library() {
   return (
     <div className="page">
       <header className="home-head"><div><div className="eyebrow">Your listening</div><SerifTitle text="My library" as="h1" className="brand" /></div></header>
-      <div className="seg lib-tabs" role="tablist">
+      <div className="seg lib-tabs" role="tablist" aria-label="Shelves">
         {SHELVES.map(([s, l]) => (
           <button key={s} role="tab" aria-selected={shelf === s} className={shelf === s ? 'on' : ''} onClick={() => setShelf(s)}>
             {l}{counts[s] ? <span className="count">{counts[s]}</span> : null}
@@ -82,7 +84,9 @@ export default function Library() {
         </div>
       )}
 
-      {!total && <p className="muted empty">{channel && counts[shelf] ? `Nothing from ${CHANNEL_LABEL[channel]} here.` : EMPTY[shelf]}</p>}
+      {!total && (channel && counts[shelf]
+        ? <p className="muted empty">Nothing from {CHANNEL_LABEL[channel]} here.</p>
+        : <EmptyState icon={EMPTY[shelf][0]} title={EMPTY[shelf][1]} action={<Link to="/browse" className="btn-primary btn-inline">Browse series</Link>}>{EMPTY[shelf][2]}</EmptyState>)}
 
       {seriesFavs.length > 0 && (
         <section className="lib-section">

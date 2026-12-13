@@ -95,3 +95,33 @@
 11. **Mini-player during video (Sprint 10, supersedes 6).** Minimizing no longer pauses: classes with audio switch to the podcast audio, video-only classes dock in a ≥200px window. Reason: requested 11 Dec 2026.
 12. **Shadow audio (Sprint 10).** For classes with both versions, the podcast audio streams muted while the video plays, so the background handoff is gap-free. Cost: roughly double data use while watching. Only podcast audio is used; no YouTube media is fetched or played in the background.
 13. **Library History tab removed (Sprint 10).** Redundant with In progress + Completed, per Nabil.
+
+## Sprint 11 (12 Dec 2026): Polish, performance, PWA + SEO finish (v0.3.0)
+**Bugs fixed**
+- "Mark all unplayed" / "Reset progress" wrote zeroed records, so the series still counted as started and stayed in Your series and the sidebar. Unplayed now deletes the record (`applyDone`, tested).
+- Seek slider could freeze on the drag value when a touch drag was interrupted (scroll, system gesture): new `Scrubber` commits on pointerup, pointercancel, touchend, blur and keyup. Used by Now Playing and the player bar.
+- Every class row re-rendered ~4×/s while audio played (whole player store subscribed). Rows now use narrow selectors.
+- Now Playing re-registered its Escape listener on every time update.
+- Series ⋯ menu didn't close on an outside tap or Escape (shared `useDismiss`, also on row menus).
+- Back on a deep link (series opened from a shared link) left the app; it now goes Home.
+- Back always jumped to the top; scroll position now restores on Back/Forward, new screens start at the top.
+- With nothing cached and a dead connection the splash spun forever; the catalog fetch now times out after 15s and falls back to the bundled snapshot. `refresh()` also checks the response is JSON.
+**Performance**
+- Main JS 917 KB → 411 KB: the 550 KB catalog snapshot is now a lazy chunk (precached, loaded only on an offline first launch), and Library, Journal, Search, Settings, Donate and Speaker load on demand.
+- Fonts self-hosted (@fontsource Inter Variable + Instrument Serif); Latin subsets precached, so the first paint works offline and no Google Fonts request is made.
+**UI / UX**
+- Home: time-of-day greeting and a hero card (resume the class you were in, or play the latest); "Class 19"-style titles lead with the series name. Desktop shows a greeting; Browse/Library/Journal titles now show on desktop too.
+- Covers: per-series dusk (sky hue and sun position vary, warm horizon kept) with a faint eight-point star lattice.
+- Press feedback on cards and buttons, hover lift on desktop only, active-tab pill, denser dock so labels never collide with content, filters scroll in one row on phones, segmented controls never wrap.
+- Now Playing: drag the header down to dismiss (phone), cover scales with play/pause.
+- Empty states with an icon and a next step (Library shelves, Journal, Browse filters, Search). Search field with icon, search keyboard hint.
+- Per-screen document titles and descriptions; skip link; menu ARIA; 40px minimum on small icon buttons.
+**PWA + SEO**
+- Manifest: id, scope, lang, categories, display_override, launch_handler, SVG icon, 3 shortcuts (Library, Journal, Browse) with icons, 4 screenshots (3 phone, 1 wide) for the richer install sheet.
+- index.html: canonical, Open Graph + X card (1200×630 `og.png`, source in `scripts/og.html`), JSON-LD WebApplication, favicon-32, apple title, noscript.
+- Build emits `robots.txt` (personal screens and /api disallowed) and `sitemap.xml` (static pages + every series and speaker from the snapshot). Site URL from `VITE_SITE_URL`, default https://qalamcast.netlify.app.
+- Netlify: security headers (nosniff, referrer policy, permissions policy, SAMEORIGIN), no-cache on index.html, manifest content type.
+- **DoD:** ✅ typecheck, 57 tests (3 new) and build green. ✅ Checked at 375 and 1280px (Home, Series, Now Playing, Journal, Library, Speakers, Search, Settings), no console errors, Back restores scroll. ⏳ On phone: reinstall or update the PWA to see shortcuts; check a shared link preview (WhatsApp/iMessage) shows the new card.
+
+14. **Indexing (Sprint 11).** PRD has no SEO goal (personal app). Built: public pages are indexable with a sitemap, because SEO data was requested. Personal screens are disallowed in robots.txt. To keep the app out of search entirely, change `robots` to `noindex` in index.html and `Disallow: /` in vite.config.ts.
+15. **No Content-Security-Policy (Sprint 11).** Audio comes from several podcast CDNs and video from the YouTube IFrame API; a strict CSP would need an allow-list that breaks when a feed host changes. Other security headers are set.

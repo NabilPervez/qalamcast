@@ -1,20 +1,61 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Qalam Cast · Roots &amp; Qalam classes, series by series</title>
+    <meta name="description" content="Listen to Roots Community and Qalam Institute classes series by series: resume where you left off, track every class, and keep a journal of what you learn." />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <!-- App / PWA -->
+    <meta name="application-name" content="Qalam Cast" />
     <meta name="theme-color" content="#16202E" />
-    <meta name="description" content="Listen to Roots Community and Qalam Institute classes series by series, with progress tracking." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Qalam Cast" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Qalam Cast</title>
+
+    <!-- Link previews (Open Graph / X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Qalam Cast" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Qalam Cast · Roots &amp; Qalam classes, series by series" />
+    <meta property="og:description" content="Every Roots Community and Qalam Institute class, organized into series, with progress tracking and a notes journal. Free, from the official podcast feeds." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Qalam Cast: series covers for The Messenger, The Secrets of Prayer and The Names" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Qalam Cast · Roots &amp; Qalam classes, series by series" />
+    <meta name="twitter:description" content="Every Roots and Qalam class, organized into series, with progress tracking and a notes journal." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Qalam Cast",
+        "url": "%VITE_SITE_URL%/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (installable web app)",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "An unofficial, audio-first web app for Roots Community and Qalam Institute classes, organized series by series with progress tracking and a notes journal.",
+        "image": "%VITE_SITE_URL%/og.png"
+      }
+    </script>
   </head>
   <body>
+    <noscript><p style="font-family:system-ui;color:#F4EDE3;padding:24px">Qalam Cast needs JavaScript to play classes.</p></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

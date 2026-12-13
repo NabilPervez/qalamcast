@@ -1,11 +1,11 @@
 import { Link, useParams } from 'react-router-dom'
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useData } from '../store/catalog'
 import { useProgress } from '../store/progress'
 import { usePlayer } from '../store/player'
 import { useLibrary } from '../store/library'
 import { CHANNEL_LABEL, SUPPORT, fmtDur, seriesProgress, shortName, yearRange } from '../lib'
-import { Avatar, Cover, Icon, PageHeader, Ring, SerifTitle } from '../components/ui'
+import { Avatar, Cover, Icon, PageHeader, Ring, SerifTitle, useDismiss, useTitle } from '../components/ui'
 import { EpisodeRow, SeriesModeToggle } from '../components/player'
 
 export default function SeriesPage() {
@@ -16,9 +16,12 @@ export default function SeriesPage() {
   const play = usePlayer((s) => s.play)
   const [desc, setDesc] = useState(false)
   const [menu, setMenu] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useDismiss(menuRef, menu, useCallback(() => setMenu(false), []))
   const fav = useLibrary((s) => !!s.series[decodeURIComponent(id)]?.fav)
   const toggleFav = useLibrary((s) => s.toggleSeries)
   const series = data.series.get(decodeURIComponent(id))
+  useTitle(series?.title, series ? `${series.title}: ${series.episodeCount} classes from ${series.channel === 'roots' ? 'Roots Community' : 'Qalam Institute'}, series by series on Qalam Cast.` : undefined)
   if (!series) return <div className="page"><PageHeader back /><p className="muted empty">Series not found. It may have been renamed.</p></div>
 
   const eps = data.bySeries.get(series.id) ?? []
@@ -31,11 +34,11 @@ export default function SeriesPage() {
   return (
     <div className="page">
       <PageHeader back right={
-        <div className="menu-wrap head-actions">
+        <div className="menu-wrap head-actions" ref={menuRef}>
           <button className={`icon-btn fav-btn ${fav ? 'on' : ''}`} onClick={() => toggleFav(series.id)} aria-pressed={fav} aria-label={fav ? 'Remove series from favorites' : 'Favorite series'}><Icon name={fav ? 'heartFill' : 'heart'} /></button>
-          <button className="icon-btn" onClick={() => setMenu(!menu)} aria-label="More"><Icon name="more" /></button>
+          <button className="icon-btn" onClick={() => setMenu(!menu)} aria-label="More" aria-expanded={menu} aria-haspopup="menu"><Icon name="more" /></button>
           {menu && (
-            <div className="menu" onClick={() => setMenu(false)}>
+            <div className="menu" role="menu" onClick={() => setMenu(false)}>
               <button onClick={() => setDone(eps.map((e) => e.id), true)}>Mark all played</button>
               <button onClick={() => setDone(eps.map((e) => e.id), false)}>Mark all unplayed</button>
               {navigator.share && <button onClick={() => navigator.share({ title: series.title, url: location.href }).catch(() => {})}>Share</button>}
@@ -43,7 +46,7 @@ export default function SeriesPage() {
           )}
         </div>
       } />
-      <div className="series-hero">
+      <div className="series-hero" style={{ "--sh": series.hue } as React.CSSProperties}>
         <Cover series={series} size="lg" />
         <div className="series-hero-meta">
           <div className="eyebrow">{CHANNEL_LABEL[series.channel]} · {program?.title}{program?.schedule && series.status === 'ongoing' ? ` · ${program.schedule}` : ''}</div>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useCatalog } from '../store/catalog'
 import { useProgress } from '../store/progress'
-import { PageHeader, SerifTitle } from '../components/ui'
+import { PageHeader, SerifTitle, useTitle } from '../components/ui'
 import { SUPPORT } from '../lib'
 import { useUpdate } from '../store/update'
 import { useNotes } from '../store/notes'
@@ -9,6 +9,7 @@ import { useLibrary } from '../store/library'
 import { useYouTube, YT_ENABLED } from '../store/youtube'
 
 export default function Settings() {
+  useTitle('Settings')
   const { settings, updateSettings, progress, importAll } = useProgress()
   const { catalog } = useCatalog((s) => s.data!)
   const source = useCatalog((s) => s.source)

@@ -8,8 +8,13 @@ import { useYouTube } from './youtube'
 import { useProgress } from './progress'
 
 // Committed snapshot (data/catalog.json, written by the daily GitHub Action). Optional.
-const snapshots = import.meta.glob<{ default: Catalog }>('../../data/catalog.json', { eager: true })
-const SNAPSHOT: Catalog | undefined = Object.values(snapshots)[0]?.default
+// Lazy: it's ~550 KB, so it lives in its own chunk (precached for offline) and only loads when
+// both the network and the IndexedDB cache come up empty (first launch while offline).
+const snapshots = import.meta.glob<{ default: Catalog }>('../../data/catalog.json')
+async function loadSnapshot(): Promise<Catalog | undefined> {
+  const loader = Object.values(snapshots)[0]
+  try { return loader ? (await loader()).default : undefined } catch { return undefined }
+}
 
 export interface Indexed {
   catalog: Catalog
@@ -75,7 +80,9 @@ export const useCatalog = create<CatalogState>((set, get) => ({
     const cached = await idbGet<Catalog>('catalog').catch(() => undefined)
     if (cached) set({ podcast: cached, data: build(cached), status: 'ready', source: 'cache' })
     try {
-      const res = await fetch('/api/catalog', { headers: { accept: 'application/json' } })
+      // With nothing cached, don't spin forever on a dead connection: fall back to the snapshot after 15s.
+      const signal = !cached && 'timeout' in AbortSignal ? AbortSignal.timeout(15000) : undefined
+      const res = await fetch('/api/catalog', { headers: { accept: 'application/json' }, signal })
       if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new Error(`HTTP ${res.status}`)
       const live = (await res.json()) as Catalog
       if (!live.episodes?.length) throw new Error('empty catalog')
@@ -83,7 +90,8 @@ export const useCatalog = create<CatalogState>((set, get) => ({
       idbSet('catalog', live).catch(() => {})
     } catch {
       if (cached) return set({ status: navigator.onLine ? 'ready' : 'offline' })
-      if (SNAPSHOT) return set({ podcast: SNAPSHOT, data: build(SNAPSHOT), status: 'ready', source: 'snapshot' })
+      const snap = await loadSnapshot()
+      if (snap?.episodes?.length) return set({ podcast: snap, data: build(snap), status: 'ready', source: 'snapshot' })
       if (import.meta.env.DEV) {
         const { fixture } = await import('../dev/fixture')
         const fx = fixture()
@@ -99,7 +107,7 @@ export const useCatalog = create<CatalogState>((set, get) => ({
     useYouTube.getState().load()
     try {
       const res = await fetch('/api/catalog', { cache: 'no-store' })
-      if (!res.ok) throw new Error()
+      if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new Error()
       const live = (await res.json()) as Catalog
       if (!live.episodes?.length) throw new Error()
       set({ podcast: live, data: build(live), status: 'ready', source: 'live', fetchedAt: Date.now(), refreshing: false })

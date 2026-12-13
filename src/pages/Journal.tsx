@@ -4,7 +4,7 @@ import { useData } from '../store/catalog'
 import { TAGS, activity, filterNotes, groupByDay, groupNotes, noteStats, tagCounts, toMarkdown, useNotes, type Note } from '../store/notes'
 import { usePlayer } from '../store/player'
 import { NoteEditor, NoteItem, useUndo } from '../components/notes'
-import { Cover, Icon, SerifTitle } from '../components/ui'
+import { Cover, EmptyState, Icon, SerifTitle, useTitle } from '../components/ui'
 
 type View = 'class' | 'timeline' | 'actions' | 'starred'
 const VIEWS: [View, string][] = [['class', 'By class'], ['timeline', 'Timeline'], ['actions', 'Actions'], ['starred', 'Starred']]
@@ -30,6 +30,7 @@ function Heatmap({ notes }: { notes: Note[] }) {
 }
 
 export default function Journal() {
+  useTitle('Journal')
   const data = useData()!
   const notes = useNotes((s) => s.notes)
   const customTags = useNotes((s) => s.customTags)
@@ -81,10 +82,9 @@ export default function Journal() {
     <div className="page journal">
       <header className="home-head"><div><div className="eyebrow">Your reflections</div><SerifTitle text="Journal" as="h1" className="brand" /></div></header>
       {!all.length ? (
-        <div className="empty journal-empty">
-          <p className="serif journal-empty-title">Nothing written yet</p>
-          <p className="muted">While a class plays (audio or video), tap <strong>Note</strong>. The moment is saved with your thought, and you can jump back to it from here. Add a <strong>Takeaway</strong> for the whole class, tag action items and tick them off later.</p>
-        </div>
+        <EmptyState icon="journal" title="Nothing written yet" action={<Link to="/browse" className="btn-primary btn-inline">Find a class</Link>}>
+          While a class plays, tap <strong>Note</strong>. The moment is saved with your thought, and you can jump back to it from here. Add a <strong>Takeaway</strong> for the whole class, and tick off action items later.
+        </EmptyState>
       ) : (
         <>
           <div className="stat-grid">

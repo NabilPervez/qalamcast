@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useData } from '../store/catalog'
 import { useProgress } from '../store/progress'
 import { usePlayer, neighbor } from '../store/player'
 import { fmtTime, seriesProgress } from '../lib'
 import { Cover, Icon, SkipIcon } from './ui'
+import { Scrubber } from './player'
 
 const NAV: [string, string, string][] = [['/', 'home', 'Home'], ['/browse', 'browse', 'Browse'], ['/library', 'library', 'Library'], ['/journal', 'journal', 'Journal']]
 
@@ -60,13 +61,11 @@ export function PlayerBar() {
   const data = useData()
   const st = usePlayer()
   const settings = useProgress((s) => s.settings)
-  const [scrub, setScrub] = useState<number | null>(null)
   const e = st.currentId ? data?.episodes.get(st.currentId) : undefined
   if (!e || !data) return null
   const series = data.series.get(e.seriesId)!
   const video = st.mode === 'video'
-  const pos = scrub ?? st.pos
-  const commit = () => { if (scrub != null) { st.seek(scrub); setScrub(null) } }
+  const pos = st.pos
   const expand = () => (video ? st.openVideo(true) : st.openSheet(true))
   return (
     <div className="pbar" role="region" aria-label="Player">
@@ -84,9 +83,7 @@ export function PlayerBar() {
         </div>
         <div className="pbar-scrub scrub">
           <span className="muted small">{fmtTime(pos)}</span>
-          <input type="range" min={0} max={st.dur || 1} step={1} value={pos} aria-label="Seek"
-            style={{ '--pct': `${st.dur ? (pos / st.dur) * 100 : 0}%` } as React.CSSProperties}
-            onChange={(ev) => setScrub(Number(ev.target.value))} onPointerUp={commit} onKeyUp={commit} />
+          <Scrubber pos={st.pos} dur={st.dur} onSeek={st.seek} />
           <span className="muted small">-{fmtTime((st.dur || 0) - pos)}</span>
         </div>
       </div>

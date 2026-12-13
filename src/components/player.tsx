@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { EpisodeNotes, LibraryPills, useComposer } from './notes'
 import { useLibrary, inProgress } from '../store/library'
 import { Link } from 'react-router-dom'
@@ -6,7 +6,7 @@ import { useData } from '../store/catalog'
 import { usePlayer, neighbor } from '../store/player'
 import { useProgress } from '../store/progress'
 import { fmtDate, fmtDur, fmtTime, speakerNames } from '../lib'
-import { Cover, Icon, SkipIcon } from './ui'
+import { Cover, Icon, SkipIcon, useDismiss } from './ui'
 import type { Episode } from '../../shared/types'
 
 export function EpisodeRow({ e, showSeries, menu = true }: { e: Episode; showSeries?: boolean; menu?: boolean }) {
@@ -14,15 +14,17 @@ export function EpisodeRow({ e, showSeries, menu = true }: { e: Episode; showSer
   const p = useProgress((s) => s.progress[e.id])
   const m = useLibrary((s) => s.episodes[e.id])
   const newSince = useProgress((s) => s.newSince)
-  const { currentId, playing, play, toggle } = usePlayer()
-  const isCur = currentId === e.id
+  // Narrow selectors: a long class list must not re-render 4×/s while audio plays.
+  const isCur = usePlayer((s) => s.currentId === e.id)
+  const playing = usePlayer((s) => s.currentId === e.id && s.playing)
+  const onPlay = () => { const st = usePlayer.getState(); if (isCur) st.toggle(); else st.play(e.id) }
   const isNew = !p && new Date(e.publishedAt).getTime() > newSince
   const dur = p?.dur || e.durationSec
   const pct = p && dur ? Math.min(1, p.pos / dur) : 0
   const series = data.series.get(e.seriesId)
   return (
     <div className={`ep-row ${isCur ? 'current' : ''} ${p?.done ? 'done' : ''}`}>
-      <button className="ep-main" onClick={() => (isCur ? toggle() : play(e.id))}>
+      <button className="ep-main" onClick={onPlay}>
         <span className="ep-num">{e.number ?? '•'}</span>
         <span className="ep-body">
           <span className="ep-title">{isNew && <i className="dot" aria-label="New" />}{showSeries && series ? `${series.title} · ` : ''}{e.title}</span>
@@ -50,18 +52,13 @@ export function RowMenu({ e }: { e: Episode }) {
   const setDone = useProgress((s) => s.setDone)
   const m = useLibrary((s) => s.episodes[e.id])
   const toggle = useLibrary((s) => s.toggle)
-  useEffect(() => {
-    if (!open) return
-    const close = (ev: Event) => { if (!ref.current?.contains(ev.target as Node)) setOpen(false) }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
+  useDismiss(ref, open, useCallback(() => setOpen(false), []))
   const act = (f: () => void) => () => { f(); setOpen(false) }
   return (
     <div className="menu-wrap row-menu" ref={ref}>
-      <button className="icon-btn sm" onClick={() => setOpen(!open)} aria-label="Class options" aria-expanded={open}><Icon name="more" size={18} /></button>
+      <button className="icon-btn sm" onClick={() => setOpen(!open)} aria-label={`Options for ${e.title}`} aria-expanded={open} aria-haspopup="menu"><Icon name="more" size={18} /></button>
       {open && (
-        <div className="menu">
+        <div className="menu" role="menu">
           <button onClick={act(() => toggle(e.id, 'fav'))}><Icon name={m?.fav ? 'heartFill' : 'heart'} size={16} /> {m?.fav ? 'Remove from favorites' : 'Favorite'}</button>
           <button onClick={act(() => toggle(e.id, 'later'))}><Icon name={m?.later ? 'bookmarkFill' : 'bookmark'} size={16} /> {m?.later ? 'Remove from Need to watch' : 'Need to watch'}</button>
           {inProgress(p, m) && <button onClick={act(() => toggle(e.id, 'dismissed', true))}><Icon name="close" size={16} /> Remove from In progress</button>}
@@ -106,6 +103,24 @@ export function MiniPlayer() {
   )
 }
 
+/**
+ * Seek slider. Holds the drag value locally and commits once on release. Also commits on pointercancel
+ * and blur, so a drag interrupted by a scroll or a system gesture can't leave the slider frozen.
+ */
+export function Scrubber({ pos, dur, onSeek, label = 'Seek' }: { pos: number; dur: number; onSeek: (t: number) => void; label?: string }) {
+  const [drag, setDrag] = useState<number | null>(null)
+  const dragRef = useRef<number | null>(null)
+  const v = drag ?? pos
+  const commit = () => { const t = dragRef.current; dragRef.current = null; setDrag(null); if (t != null) onSeek(t) }
+  return (
+    <input type="range" className="scrubber" min={0} max={dur || 1} step={1} value={Math.min(v, dur || 1)} aria-label={label}
+      aria-valuetext={`${fmtTime(v)} of ${fmtTime(dur)}`}
+      style={{ '--pct': `${dur ? Math.min(100, (v / dur) * 100) : 0}%` } as React.CSSProperties}
+      onChange={(ev) => { const t = Number(ev.target.value); dragRef.current = t; setDrag(t) }}
+      onPointerUp={commit} onPointerCancel={commit} onBlur={commit} onKeyUp={commit} onTouchEnd={commit} />
+  )
+}
+
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
 const SLEEPS: (number | 'end')[] = [15, 30, 45, 60, 'end']
 
@@ -113,35 +128,61 @@ export function NowPlaying() {
   const data = useData()
   const st = usePlayer()
   const settings = useProgress((s) => s.settings)
-  const [scrub, setScrub] = useState<number | null>(null)
   const [panel, setPanel] = useState<'speed' | 'sleep' | null>(null)
   const composer = useComposer()
   const [, tick] = useState(0)
   useEffect(() => { if (typeof st.sleepAt !== 'number') return; const t = setInterval(() => tick((x) => x + 1), 15000); return () => clearInterval(t) }, [st.sleepAt])
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ y: number; dy: number } | null>(null)
+  const sheetOpen = st.sheetOpen
   useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && !(ev.target as HTMLElement).closest?.('.note-editor') && st.openSheet(false)
+    if (!sheetOpen) return
+    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && !(ev.target as HTMLElement).closest?.('.note-editor') && usePlayer.getState().openSheet(false)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [st])
+  }, [sheetOpen])
   const e = st.currentId ? data?.episodes.get(st.currentId) : undefined
   if (!e || !data || !st.sheetOpen || st.mode === 'video') return null
   const series = data.series.get(e.seriesId)!
   const program = data.programs.get(e.programId)
   const nxt = neighbor(e.id, 1)
-  const pos = scrub ?? st.pos
+  const pos = st.pos
   const sleepLabel = st.sleepAt === 'end' ? 'End of class' : typeof st.sleepAt === 'number' ? `${Math.max(1, Math.round((st.sleepAt - Date.now()) / 60000))}m` : 'Sleep'
   return (
     <>
     <div className="sheet-scrim" onClick={() => st.openSheet(false)} aria-hidden />
-    <div className="sheet" role="dialog" aria-label="Now playing">
+    <div className="sheet" role="dialog" aria-modal="true" aria-label="Now playing" ref={sheetRef}>
       <div className="sheet-bg" style={{ '--h': series.hue } as React.CSSProperties} />
-      <header className="page-header">
+      <header className="page-header sheet-grab"
+        onPointerDown={(ev) => {
+          // Phone: drag the header down to dismiss, like a native sheet.
+          if (ev.pointerType === 'mouse' || window.innerWidth >= 768 || (ev.target as HTMLElement).closest('button')) return
+          drag.current = { y: ev.clientY, dy: 0 }
+          ev.currentTarget.setPointerCapture(ev.pointerId)
+          if (sheetRef.current) sheetRef.current.style.transition = 'none'
+        }}
+        onPointerMove={(ev) => {
+          const d = drag.current
+          if (!d || !sheetRef.current) return
+          d.dy = Math.max(0, ev.clientY - d.y)
+          sheetRef.current.style.transform = `translateY(${d.dy}px)`
+        }}
+        onPointerUp={() => {
+          const d = drag.current, el = sheetRef.current
+          drag.current = null
+          if (!d || !el) return
+          el.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)'
+          if (d.dy > 110) { el.style.transform = 'translateY(100%)'; setTimeout(() => usePlayer.getState().openSheet(false), 200) }
+          else el.style.transform = ''
+        }}
+        onPointerCancel={() => { drag.current = null; if (sheetRef.current) sheetRef.current.style.transform = '' }}>
+        <span className="grab-handle" aria-hidden />
         <button className="icon-btn" onClick={() => st.openSheet(false)} aria-label="Close"><Icon name="down" /></button>
         <div className="eyebrow">Now playing</div>
         <span />
       </header>
       <div className="sheet-body">
-        <Cover series={series} size="lg" />
+        <div className={`np-cover ${st.playing ? 'playing' : ''}`}><Cover series={series} size="lg" /></div>
         <SourceToggle e={e} />
         <div className="np-titles">
           <Link to={`/series/${encodeURIComponent(series.id)}`} onClick={() => st.openSheet(false)} className="eyebrow link">{program?.title} · {series.title}</Link>
@@ -149,11 +190,7 @@ export function NowPlaying() {
           <div className="muted">{speakerNames(data, e.speakerIds)}</div>
         </div>
         <div className="scrub">
-          <input type="range" min={0} max={st.dur || 1} step={1} value={pos} aria-label="Seek"
-            style={{ '--pct': `${st.dur ? (pos / st.dur) * 100 : 0}%` } as React.CSSProperties}
-            onChange={(ev) => setScrub(Number(ev.target.value))}
-            onPointerUp={() => { if (scrub != null) { st.seek(scrub); setScrub(null) } }}
-            onKeyUp={() => { if (scrub != null) { st.seek(scrub); setScrub(null) } }} />
+          <Scrubber pos={st.pos} dur={st.dur} onSeek={st.seek} />
           <div className="scrub-times muted small"><span>{fmtTime(pos)}</span><span>-{fmtTime((st.dur || 0) - pos)}</span></div>
         </div>
         <div className="controls">
