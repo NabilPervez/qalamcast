@@ -1,6 +1,6 @@
 {
- "version": "16je514",
- "generatedAt": "2026-12-12T03:04:00.156Z",
+ "version": "fb24kp",
+ "generatedAt": "2026-12-15T03:49:42.850Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -113,6 +113,20 @@
  ],
  "series": [
   {
+   "id": "soul-food--the-path-to-paradise",
+   "programId": "soul-food",
+   "channel": "roots",
+   "title": "The Path to Paradise",
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "status": "ongoing",
+   "firstDate": "2026-12-04T03:08:51.000Z",
+   "lastDate": "2026-12-11T03:05:00.000Z",
+   "episodeCount": 2,
+   "hue": 154
+  },
+  {
    "id": "thirty-up--the-secrets-of-prayer",
    "programId": "thirty-up",
    "channel": "roots",
@@ -139,20 +153,6 @@
    "lastDate": "2026-12-08T01:07:14.000Z",
    "episodeCount": 47,
    "hue": 221
-  },
-  {
-   "id": "soul-food--standalone",
-   "programId": "soul-food",
-   "channel": "roots",
-   "title": "Standalone Sessions",
-   "speakerIds": [
-    "safi-khan"
-   ],
-   "status": "ongoing",
-   "firstDate": "2026-07-10T15:20:12.000Z",
-   "lastDate": "2026-12-04T03:08:51.000Z",
-   "episodeCount": 3,
-   "hue": 352
   },
   {
    "id": "qalam--khutbah",
@@ -219,6 +219,20 @@
    "lastDate": "2026-11-24T12:01:48.000Z",
    "episodeCount": 10,
    "hue": 310
+  },
+  {
+   "id": "soul-food--standalone",
+   "programId": "soul-food",
+   "channel": "roots",
+   "title": "Standalone Sessions",
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "status": "complete",
+   "firstDate": "2026-07-10T15:20:12.000Z",
+   "lastDate": "2026-11-13T03:15:36.000Z",
+   "episodeCount": 2,
+   "hue": 352
   },
   {
    "id": "qalam--from-gaza-to-our-homes",
@@ -13350,22 +13364,6 @@
    "kind": "audio"
   },
   {
-   "id": "uz3eu5",
-   "seriesId": "soul-food--standalone",
-   "programId": "soul-food",
-   "title": "The Path to Paradise",
-   "rawTitle": "Soul Food: The Path to Paradise",
-   "publishedAt": "2026-12-04T03:08:51.000Z",
-   "durationSec": 3317,
-   "speakerIds": [
-    "safi-khan"
-   ],
-   "audioUrl": "https://mcdn.podbean.com/mf/web/ghvqcoximetbj1eg/audio-2026-12-04-03-08-52.mp3",
-   "link": "https://soulfoodcollege.podbean.com/e/soul-food-the-path-to-paradise/",
-   "classifiedBy": "rule",
-   "kind": "audio"
-  },
-  {
    "id": "1wh22ni",
    "seriesId": "soul-food--stories-of-sacrifice",
    "programId": "soul-food",
@@ -13687,6 +13685,42 @@
    "link": "https://soulfoodcollege.podbean.com/e/soul-food-for-college-students-the-ark-class-4-1761317216/",
    "classifiedBy": "rule",
    "key": "soul-food|the ark|4",
+   "kind": "audio"
+  },
+  {
+   "id": "uz3eu5",
+   "seriesId": "soul-food--the-path-to-paradise",
+   "programId": "soul-food",
+   "number": 1,
+   "title": "Class 1",
+   "rawTitle": "Soul Food: The Path to Paradise | Class 1",
+   "publishedAt": "2026-12-04T03:08:51.000Z",
+   "durationSec": 3317,
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "audioUrl": "https://mcdn.podbean.com/mf/web/ghvqcoximetbj1eg/audio-2026-12-04-03-08-52.mp3",
+   "link": "https://soulfoodcollege.podbean.com/e/soul-food-the-path-to-paradise/",
+   "classifiedBy": "rule",
+   "key": "soul-food|the path to paradise|1",
+   "kind": "audio"
+  },
+  {
+   "id": "8kpr2r",
+   "seriesId": "soul-food--the-path-to-paradise",
+   "programId": "soul-food",
+   "number": 2,
+   "title": "Class 2",
+   "rawTitle": "Soul Food: The Path to Paradise | Class 2",
+   "publishedAt": "2026-12-11T03:05:00.000Z",
+   "durationSec": 3536,
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "audioUrl": "https://mcdn.podbean.com/mf/web/3tutgkcuebi7mtyf/soul-food-path-to-paradise-class-2.mp3",
+   "link": "https://soulfoodcollege.podbean.com/e/soul-food-the-path-to-paradise-class-2/",
+   "classifiedBy": "rule",
+   "key": "soul-food|the path to paradise|2",
    "kind": "audio"
   },
   {
