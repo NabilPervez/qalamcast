@@ -1,6 +1,6 @@
 {
- "version": "fb24kp",
- "generatedAt": "2026-12-15T03:49:42.850Z",
+ "version": "15egp21",
+ "generatedAt": "2026-12-16T02:52:16.530Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -113,6 +113,20 @@
  ],
  "series": [
   {
+   "id": "heartwork--the-messenger",
+   "programId": "heartwork",
+   "channel": "roots",
+   "title": "The Messenger",
+   "speakerIds": [
+    "abdelrahman-murphy"
+   ],
+   "status": "ongoing",
+   "firstDate": "2024-05-20T01:27:48.000Z",
+   "lastDate": "2026-12-15T01:17:03.000Z",
+   "episodeCount": 48,
+   "hue": 221
+  },
+  {
    "id": "soul-food--the-path-to-paradise",
    "programId": "soul-food",
    "channel": "roots",
@@ -139,20 +153,6 @@
    "lastDate": "2026-12-09T01:53:00.000Z",
    "episodeCount": 19,
    "hue": 280
-  },
-  {
-   "id": "heartwork--the-messenger",
-   "programId": "heartwork",
-   "channel": "roots",
-   "title": "The Messenger",
-   "speakerIds": [
-    "abdelrahman-murphy"
-   ],
-   "status": "ongoing",
-   "firstDate": "2024-05-20T01:27:48.000Z",
-   "lastDate": "2026-12-08T01:07:14.000Z",
-   "episodeCount": 47,
-   "hue": 221
   },
   {
    "id": "qalam--khutbah",
@@ -214,7 +214,7 @@
    "speakerIds": [
     "adam-anwar"
    ],
-   "status": "ongoing",
+   "status": "complete",
    "firstDate": "2026-09-21T20:27:46.000Z",
    "lastDate": "2026-11-24T12:01:48.000Z",
    "episodeCount": 10,
@@ -6545,6 +6545,24 @@
    "link": "https://heartwork.podbean.com/e/heartwork-the-messenger-ustadh-abdelrahman-murphy-class-29/",
    "classifiedBy": "rule",
    "key": "heartwork|the messenger|29",
+   "kind": "audio"
+  },
+  {
+   "id": "1imq8zo",
+   "seriesId": "heartwork--the-messenger",
+   "programId": "heartwork",
+   "number": 30,
+   "title": "Class 30",
+   "rawTitle": "Heartwork: The Messenger | Ustadh AbdelRahman Murphy | Class 30",
+   "publishedAt": "2026-12-15T01:17:03.000Z",
+   "durationSec": 3924,
+   "speakerIds": [
+    "abdelrahman-murphy"
+   ],
+   "audioUrl": "https://mcdn.podbean.com/mf/web/k6h3s9wovw3l1zi7/audio-2026-12-15-01-17-05.mp3",
+   "link": "https://heartwork.podbean.com/e/heartwork-the-messenger-ustadh-abdelrahman-murphy-class-30/",
+   "classifiedBy": "rule",
+   "key": "heartwork|the messenger|30",
    "kind": "audio"
   },
   {
