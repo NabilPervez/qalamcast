@@ -1,6 +1,6 @@
 {
- "version": "15egp21",
- "generatedAt": "2026-12-16T02:52:16.530Z",
+ "version": "kkuz6f",
+ "generatedAt": "2026-12-16T20:16:23.497Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -113,6 +113,73 @@
  ],
  "series": [
   {
+   "id": "qalam--khutbah",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "Khutbah",
+   "speakerIds": [
+    "adam-anwar",
+    "naeem-baig",
+    "noman-hussain",
+    "abdulnasir-jangda",
+    "muntasir-zaman",
+    "omar-hedroug",
+    "mikaeel-smith",
+    "ahmed-billoo",
+    "abdelrahman-murphy",
+    "hussain-kamani",
+    "ameen-almallah"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-08-18T11:12:09.000Z",
+   "lastDate": "2026-12-16T14:23:52.000Z",
+   "episodeCount": 60,
+   "hue": 242
+  },
+  {
+   "id": "qalam--the-names",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "The Names",
+   "speakerIds": [
+    "mikaeel-smith"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-09-29T13:31:38.000Z",
+   "lastDate": "2026-12-16T14:05:35.000Z",
+   "episodeCount": 50,
+   "hue": 189
+  },
+  {
+   "id": "qalam--the-tafsir-podcast",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "The Tafsīr Podcast",
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-08-29T13:36:22.000Z",
+   "lastDate": "2026-12-16T13:46:12.000Z",
+   "episodeCount": 49,
+   "hue": 273
+  },
+  {
+   "id": "thirty-up--standalone",
+   "programId": "thirty-up",
+   "channel": "roots",
+   "title": "Standalone Sessions",
+   "speakerIds": [
+    "abdelrahman-murphy",
+    "abdulnasir-jangda"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-06-04T01:43:25.000Z",
+   "lastDate": "2026-12-16T01:10:00.000Z",
+   "episodeCount": 3,
+   "hue": 336
+  },
+  {
    "id": "heartwork--the-messenger",
    "programId": "heartwork",
    "channel": "roots",
@@ -153,58 +220,6 @@
    "lastDate": "2026-12-09T01:53:00.000Z",
    "episodeCount": 19,
    "hue": 280
-  },
-  {
-   "id": "qalam--khutbah",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "Khutbah",
-   "speakerIds": [
-    "adam-anwar",
-    "naeem-baig",
-    "noman-hussain",
-    "abdulnasir-jangda",
-    "muntasir-zaman",
-    "omar-hedroug",
-    "mikaeel-smith",
-    "ahmed-billoo",
-    "abdelrahman-murphy",
-    "hussain-kamani",
-    "ameen-almallah"
-   ],
-   "status": "ongoing",
-   "firstDate": "2025-08-10T19:53:15.000Z",
-   "lastDate": "2026-11-29T15:20:13.000Z",
-   "episodeCount": 60,
-   "hue": 242
-  },
-  {
-   "id": "qalam--the-names",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "The Names",
-   "speakerIds": [
-    "mikaeel-smith"
-   ],
-   "status": "ongoing",
-   "firstDate": "2025-09-29T13:31:38.000Z",
-   "lastDate": "2026-11-29T15:01:27.000Z",
-   "episodeCount": 49,
-   "hue": 189
-  },
-  {
-   "id": "qalam--the-tafsir-podcast",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "The Tafsīr Podcast",
-   "speakerIds": [
-    "abdulnasir-jangda"
-   ],
-   "status": "ongoing",
-   "firstDate": "2025-08-29T13:36:22.000Z",
-   "lastDate": "2026-11-29T14:50:49.000Z",
-   "episodeCount": 48,
-   "hue": 273
   },
   {
    "id": "qalam--islamic-manners",
@@ -673,9 +688,9 @@
     "mikaeel-smith"
    ],
    "status": "complete",
-   "firstDate": "2025-08-10T19:45:15.000Z",
+   "firstDate": "2025-09-01T16:45:37.000Z",
    "lastDate": "2025-09-15T12:00:43.000Z",
-   "episodeCount": 6,
+   "episodeCount": 4,
    "hue": 114
   },
   {
@@ -687,9 +702,9 @@
     "abdelrahman-murphy"
    ],
    "status": "complete",
-   "firstDate": "2024-08-14T01:47:11.000Z",
+   "firstDate": "2024-08-21T13:26:34.000Z",
    "lastDate": "2025-07-02T00:09:39.000Z",
-   "episodeCount": 38,
+   "episodeCount": 37,
    "hue": 10
   },
   {
@@ -705,21 +720,6 @@
    "lastDate": "2025-06-27T00:14:29.000Z",
    "episodeCount": 12,
    "hue": 258
-  },
-  {
-   "id": "thirty-up--standalone",
-   "programId": "thirty-up",
-   "channel": "roots",
-   "title": "Standalone Sessions",
-   "speakerIds": [
-    "abdelrahman-murphy",
-    "abdulnasir-jangda"
-   ],
-   "status": "complete",
-   "firstDate": "2025-06-04T01:43:25.000Z",
-   "lastDate": "2025-06-11T01:46:51.000Z",
-   "episodeCount": 2,
-   "hue": 336
   },
   {
    "id": "heartwork--made-by-his-mercy",
@@ -7596,22 +7596,6 @@
    "kind": "audio"
   },
   {
-   "id": "1gkahus",
-   "seriesId": "qalam--khutbah",
-   "programId": "qalam",
-   "title": "Learning from the stories of the Qur’an",
-   "rawTitle": "Khutbah: Learning from the stories of the Qur’an",
-   "publishedAt": "2025-08-10T19:53:15.000Z",
-   "durationSec": 1790,
-   "speakerIds": [
-    "abdelrahman-murphy"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/khutbah_8_8_25.mp3",
-   "link": "https://www.qalaminstitute.org/2025/08/khutbah-learning-from-the-stories-of-the-quran/",
-   "classifiedBy": "rule",
-   "kind": "audio"
-  },
-  {
    "id": "1fgc32w",
    "seriesId": "qalam--khutbah",
    "programId": "qalam",
@@ -8526,6 +8510,20 @@
    "kind": "audio"
   },
   {
+   "id": "1tcqrir",
+   "seriesId": "qalam--khutbah",
+   "programId": "qalam",
+   "title": "Reflection and Progression",
+   "rawTitle": "Khutbah: Reflection and Progression",
+   "publishedAt": "2026-12-16T14:23:52.000Z",
+   "durationSec": 1693,
+   "speakerIds": [],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/khutbah_12_11_26.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/khutbah-reflection-and-progression/",
+   "classifiedBy": "rule",
+   "kind": "audio"
+  },
+  {
    "id": "2emo85",
    "seriesId": "qalam--prophetic-ramadan",
    "programId": "qalam",
@@ -9181,42 +9179,6 @@
    "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/RamadanReady2026_6.mp3",
    "link": "https://www.qalaminstitute.org/2026/02/ramadan-ready-session-6-conclusion/",
    "classifiedBy": "rule",
-   "kind": "audio"
-  },
-  {
-   "id": "1h49p8q",
-   "seriesId": "qalam--refuge-surah-khaf",
-   "programId": "qalam",
-   "number": 8,
-   "title": "Episode 8",
-   "rawTitle": "Refuge – Surah Al Khaf : EP 8",
-   "publishedAt": "2025-08-10T19:45:15.000Z",
-   "durationSec": 2904,
-   "speakerIds": [
-    "mikaeel-smith"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/Refuge_8.mp3",
-   "link": "https://www.qalaminstitute.org/2025/08/refuge-surah-al-khaf-ep-8/",
-   "classifiedBy": "rule",
-   "key": "qalam|refuge surah khaf|8",
-   "kind": "audio"
-  },
-  {
-   "id": "1g0bagu",
-   "seriesId": "qalam--refuge-surah-khaf",
-   "programId": "qalam",
-   "number": 9,
-   "title": "Episode 9",
-   "rawTitle": "Refuge – Surah Al Khaf : EP 9",
-   "publishedAt": "2025-08-18T10:10:57.000Z",
-   "durationSec": 3324,
-   "speakerIds": [
-    "mikaeel-smith"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/Refuge_9.mp3",
-   "link": "https://www.qalaminstitute.org/2025/08/refuge-surah-al-khaf-ep-9/",
-   "classifiedBy": "rule",
-   "key": "qalam|refuge surah khaf|9",
    "kind": "audio"
   },
   {
@@ -10589,6 +10551,24 @@
    "link": "https://www.qalaminstitute.org/2026/11/the-names-ep-51-al-ghafoor/",
    "classifiedBy": "rule",
    "key": "qalam|the names|51",
+   "kind": "audio"
+  },
+  {
+   "id": "vhtse8",
+   "seriesId": "qalam--the-names",
+   "programId": "qalam",
+   "number": 52,
+   "title": "Al Khabir",
+   "rawTitle": "The Names : EP 52 – Al Khabir",
+   "publishedAt": "2026-12-16T14:05:35.000Z",
+   "durationSec": 3238,
+   "speakerIds": [
+    "mikaeel-smith"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/The_names_52.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/the-names-ep-52-al-khabir/",
+   "classifiedBy": "rule",
+   "key": "qalam|the names|52",
    "kind": "audio"
   },
   {
@@ -12111,6 +12091,24 @@
    "link": "https://www.qalaminstitute.org/2026/11/the-tafsir-podcast-ep-131-surah-al-baqarah-ayah-267/",
    "classifiedBy": "rule",
    "key": "qalam|the tafsir podcast|131",
+   "kind": "audio"
+  },
+  {
+   "id": "zdo83u",
+   "seriesId": "qalam--the-tafsir-podcast",
+   "programId": "qalam",
+   "number": 132,
+   "title": "Surah Al-Baqarah (Ayah 268)",
+   "rawTitle": "The Tafsīr Podcast: EP 132 – Surah Al-Baqarah (Ayah 268)",
+   "publishedAt": "2026-12-16T13:46:12.000Z",
+   "durationSec": 2712,
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/baqarah_132.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/the-tafsir-podcast-ep-132-surah-al-baqarah-ayah-268/",
+   "classifiedBy": "rule",
+   "key": "qalam|the tafsir podcast|132",
    "kind": "audio"
   },
   {
@@ -14641,6 +14639,23 @@
    "kind": "audio"
   },
   {
+   "id": "sje4bp",
+   "seriesId": "thirty-up--standalone",
+   "programId": "thirty-up",
+   "title": "Grieving Hearts 1",
+   "rawTitle": "Thirty & Up | Grieving Hearts | Class 1 | Ustadh AbdelRahman Murphy",
+   "publishedAt": "2026-12-16T01:10:00.000Z",
+   "durationSec": 4153,
+   "speakerIds": [
+    "abdelrahman-murphy"
+   ],
+   "audioUrl": "https://mcdn.podbean.com/mf/web/py3jqtteggvm6rez/thirty-and-up-grieving-hearts-class-1.mp3",
+   "link": "https://thirtyup.podbean.com/e/thirty-up-grieving-hearts-class-1-ustadh-abdelrahman-murphy/",
+   "classifiedBy": "rule",
+   "key": "thirty-up|grieving hearts|1",
+   "kind": "audio"
+  },
+  {
    "id": "13jw3sm",
    "seriesId": "thirty-up--the-secrets-of-prayer",
    "programId": "thirty-up",
@@ -14980,24 +14995,6 @@
    "link": "https://thirtyup.podbean.com/e/thirty-up-the-secrets-of-prayer-class-19-ustadh-abdelrahman-murphy/",
    "classifiedBy": "rule",
    "key": "thirty-up|the secrets of prayer|19",
-   "kind": "audio"
-  },
-  {
-   "id": "titd3s",
-   "seriesId": "thirty-up--treasury-of-imam-al-ghazali",
-   "programId": "thirty-up",
-   "number": 4,
-   "title": "Class 4",
-   "rawTitle": "Thirty & Up | Treasury of Imam Al-Ghazāli | Class 4 | Ustadh AbdelRahman Murphy",
-   "publishedAt": "2024-08-14T01:47:11.000Z",
-   "durationSec": 3508,
-   "speakerIds": [
-    "abdelrahman-murphy"
-   ],
-   "audioUrl": "https://mcdn.podbean.com/mf/web/8o53bv0yl14tbn3i/yt_video_NNKtM83-13o_xeixb8.mp3",
-   "link": "https://thirtyup.podbean.com/e/thirty-up-treasury-of-imam-al-ghazali-class-4-ustadh-abdelrahman-murphy-1746581561/",
-   "classifiedBy": "rule",
-   "key": "thirty-up|treasury of imam al ghazali|4",
    "kind": "audio"
   },
   {
