@@ -1,6 +1,6 @@
 {
- "version": "kkuz6f",
- "generatedAt": "2026-12-16T20:16:23.497Z",
+ "version": "1h40pgd",
+ "generatedAt": "2026-12-18T16:46:26.876Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -112,6 +112,20 @@
   }
  ],
  "series": [
+  {
+   "id": "soul-food--standalone",
+   "programId": "soul-food",
+   "channel": "roots",
+   "title": "Standalone Sessions",
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "status": "ongoing",
+   "firstDate": "2026-07-10T15:20:12.000Z",
+   "lastDate": "2026-12-18T03:04:33.000Z",
+   "episodeCount": 3,
+   "hue": 352
+  },
   {
    "id": "qalam--khutbah",
    "programId": "qalam",
@@ -234,20 +248,6 @@
    "lastDate": "2026-11-24T12:01:48.000Z",
    "episodeCount": 10,
    "hue": 310
-  },
-  {
-   "id": "soul-food--standalone",
-   "programId": "soul-food",
-   "channel": "roots",
-   "title": "Standalone Sessions",
-   "speakerIds": [
-    "safi-khan"
-   ],
-   "status": "complete",
-   "firstDate": "2026-07-10T15:20:12.000Z",
-   "lastDate": "2026-11-13T03:15:36.000Z",
-   "episodeCount": 2,
-   "hue": 352
   },
   {
    "id": "qalam--from-gaza-to-our-homes",
@@ -773,9 +773,9 @@
     "safi-khan"
    ],
    "status": "complete",
-   "firstDate": "2024-10-11T01:45:59.000Z",
+   "firstDate": "2024-10-18T13:29:30.000Z",
    "lastDate": "2024-12-20T17:02:49.000Z",
-   "episodeCount": 10,
+   "episodeCount": 9,
    "hue": 56
   },
   {
@@ -12472,24 +12472,6 @@
    "kind": "audio"
   },
   {
-   "id": "1ndttre",
-   "seriesId": "soul-food--dear-beloved-son",
-   "programId": "soul-food",
-   "number": 11,
-   "title": "Class 11",
-   "rawTitle": "Soul Food for College Students: Dear Beloved Son | Class 11 | Safi Khan",
-   "publishedAt": "2024-10-11T01:45:59.000Z",
-   "durationSec": 4072,
-   "speakerIds": [
-    "safi-khan"
-   ],
-   "audioUrl": "https://mcdn.podbean.com/mf/web/337p93z4uwgyrkme/yt_video_RaUXsafKzQY_dhtxun.mp3",
-   "link": "https://soulfoodcollege.podbean.com/e/soul-food-for-college-students-dear-beloved-son-class-11-safi-khan-1746589457/",
-   "classifiedBy": "rule",
-   "key": "soul-food|dear beloved son|11",
-   "kind": "audio"
-  },
-  {
    "id": "8k1h73",
    "seriesId": "soul-food--dear-beloved-son",
    "programId": "soul-food",
@@ -13377,6 +13359,22 @@
    "link": "https://soulfoodcollege.podbean.com/e/the-finale-soul-food-for-college-students-advice-for-the-heart-class-7/",
    "classifiedBy": "rule",
    "key": "soul-food|the finale|7",
+   "kind": "audio"
+  },
+  {
+   "id": "bcxjy8",
+   "seriesId": "soul-food--standalone",
+   "programId": "soul-food",
+   "title": "When Life Doesn’t Go As Planned",
+   "rawTitle": "Soul Food for College Students: When Life Doesn’t Go As Planned",
+   "publishedAt": "2026-12-18T03:04:33.000Z",
+   "durationSec": 3738,
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "audioUrl": "https://mcdn.podbean.com/mf/web/kio8yf4jesj2ypmw/audio-2026-12-18-03-04-34.mp3",
+   "link": "https://soulfoodcollege.podbean.com/e/soul-food-for-college-students-when-life-doesn-t-go-as-planned/",
+   "classifiedBy": "rule",
    "kind": "audio"
   },
   {
