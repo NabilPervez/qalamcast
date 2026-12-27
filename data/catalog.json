@@ -1,6 +1,6 @@
 {
- "version": "1h40pgd",
- "generatedAt": "2026-12-18T16:46:26.876Z",
+ "version": "17juo1q",
+ "generatedAt": "2026-12-27T17:22:54.137Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -113,18 +113,33 @@
  ],
  "series": [
   {
-   "id": "soul-food--standalone",
-   "programId": "soul-food",
-   "channel": "roots",
-   "title": "Standalone Sessions",
+   "id": "qalam--exploring-the-qur-an",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "Exploring the Qur’an",
    "speakerIds": [
-    "safi-khan"
+    "fatima-lette"
    ],
    "status": "ongoing",
-   "firstDate": "2026-07-10T15:20:12.000Z",
-   "lastDate": "2026-12-18T03:04:33.000Z",
-   "episodeCount": 3,
-   "hue": 352
+   "firstDate": "2026-12-24T20:24:57.000Z",
+   "lastDate": "2026-12-24T20:32:29.000Z",
+   "episodeCount": 2,
+   "hue": 8
+  },
+  {
+   "id": "qalam--talks-khutbahs-2026",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "Talks & Khutbahs 2026",
+   "speakerIds": [
+    "abdulnasir-jangda",
+    "abdelrahman-murphy"
+   ],
+   "status": "ongoing",
+   "firstDate": "2026-03-17T00:50:31.000Z",
+   "lastDate": "2026-12-24T20:13:10.000Z",
+   "episodeCount": 5,
+   "hue": 290
   },
   {
    "id": "qalam--khutbah",
@@ -132,10 +147,10 @@
    "channel": "qalam",
    "title": "Khutbah",
    "speakerIds": [
+    "abdulnasir-jangda",
     "adam-anwar",
     "naeem-baig",
     "noman-hussain",
-    "abdulnasir-jangda",
     "muntasir-zaman",
     "omar-hedroug",
     "mikaeel-smith",
@@ -145,8 +160,8 @@
     "ameen-almallah"
    ],
    "status": "ongoing",
-   "firstDate": "2025-08-18T11:12:09.000Z",
-   "lastDate": "2026-12-16T14:23:52.000Z",
+   "firstDate": "2025-09-02T14:23:19.000Z",
+   "lastDate": "2026-12-21T22:12:07.000Z",
    "episodeCount": 60,
    "hue": 242
   },
@@ -160,8 +175,8 @@
    ],
    "status": "ongoing",
    "firstDate": "2025-09-29T13:31:38.000Z",
-   "lastDate": "2026-12-16T14:05:35.000Z",
-   "episodeCount": 50,
+   "lastDate": "2026-12-21T21:34:04.000Z",
+   "episodeCount": 51,
    "hue": 189
   },
   {
@@ -173,10 +188,24 @@
     "abdulnasir-jangda"
    ],
    "status": "ongoing",
-   "firstDate": "2025-08-29T13:36:22.000Z",
-   "lastDate": "2026-12-16T13:46:12.000Z",
+   "firstDate": "2025-09-08T18:59:58.000Z",
+   "lastDate": "2026-12-21T21:18:03.000Z",
    "episodeCount": 49,
    "hue": 273
+  },
+  {
+   "id": "soul-food--standalone",
+   "programId": "soul-food",
+   "channel": "roots",
+   "title": "Standalone Sessions",
+   "speakerIds": [
+    "safi-khan"
+   ],
+   "status": "ongoing",
+   "firstDate": "2026-07-10T15:20:12.000Z",
+   "lastDate": "2026-12-18T03:04:33.000Z",
+   "episodeCount": 3,
+   "hue": 352
   },
   {
    "id": "thirty-up--standalone",
@@ -383,21 +412,6 @@
    "lastDate": "2026-06-24T13:30:23.000Z",
    "episodeCount": 41,
    "hue": 56
-  },
-  {
-   "id": "qalam--talks-khutbahs-2026",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "Talks & Khutbahs 2026",
-   "speakerIds": [
-    "abdulnasir-jangda",
-    "abdelrahman-murphy"
-   ],
-   "status": "complete",
-   "firstDate": "2026-03-17T00:50:31.000Z",
-   "lastDate": "2026-06-22T22:55:36.000Z",
-   "episodeCount": 4,
-   "hue": 290
   },
   {
    "id": "qalam--dhul-hijjah",
@@ -674,9 +688,9 @@
     "hussain-kamani"
    ],
    "status": "complete",
-   "firstDate": "2025-09-02T13:56:27.000Z",
+   "firstDate": "2025-09-02T14:07:42.000Z",
    "lastDate": "2025-09-22T22:00:43.000Z",
-   "episodeCount": 5,
+   "episodeCount": 4,
    "hue": 190
   },
   {
@@ -688,9 +702,9 @@
     "mikaeel-smith"
    ],
    "status": "complete",
-   "firstDate": "2025-09-01T16:45:37.000Z",
+   "firstDate": "2025-09-08T19:38:52.000Z",
    "lastDate": "2025-09-15T12:00:43.000Z",
-   "episodeCount": 4,
+   "episodeCount": 2,
    "hue": 114
   },
   {
@@ -7161,6 +7175,40 @@
    "kind": "audio"
   },
   {
+   "id": "1t8trx",
+   "seriesId": "qalam--exploring-the-qur-an",
+   "programId": "qalam",
+   "number": 1,
+   "title": "EP 1",
+   "rawTitle": "Exploring the Qur’an – EP 1",
+   "publishedAt": "2026-12-24T20:24:57.000Z",
+   "durationSec": 2648,
+   "speakerIds": [],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/exploring_1.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/exploring-the-quran-ep-1/",
+   "classifiedBy": "rule",
+   "key": "qalam|exploring the qur an|1",
+   "kind": "audio"
+  },
+  {
+   "id": "fatb2",
+   "seriesId": "qalam--exploring-the-qur-an",
+   "programId": "qalam",
+   "number": 2,
+   "title": "EP 2",
+   "rawTitle": "Exploring the Qur’an – EP 2",
+   "publishedAt": "2026-12-24T20:32:29.000Z",
+   "durationSec": 2330,
+   "speakerIds": [
+    "fatima-lette"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/exploring_2.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/exploring-the-quran-ep-2/",
+   "classifiedBy": "rule",
+   "key": "qalam|exploring the qur an|2",
+   "kind": "audio"
+  },
+  {
    "id": "zoc3we",
    "seriesId": "qalam--from-gaza-to-our-homes",
    "programId": "qalam",
@@ -7593,22 +7641,6 @@
    "link": "https://www.qalaminstitute.org/2026/01/isra-wal-miraj-part-3-the-gifts-of-isra-wal-miraj/",
    "classifiedBy": "rule",
    "key": "qalam|isra wal miraj|3",
-   "kind": "audio"
-  },
-  {
-   "id": "1fgc32w",
-   "seriesId": "qalam--khutbah",
-   "programId": "qalam",
-   "title": "The blessings of opportunities",
-   "rawTitle": "Khutbah: The blessings of opportunities",
-   "publishedAt": "2025-08-18T11:12:09.000Z",
-   "durationSec": 1870,
-   "speakerIds": [
-    "noman-hussain"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/khutbah_8_15_25.mp3",
-   "link": "https://www.qalaminstitute.org/2025/08/khutbah-the-blessings-of-opportunities/",
-   "classifiedBy": "rule",
    "kind": "audio"
   },
   {
@@ -8524,6 +8556,22 @@
    "kind": "audio"
   },
   {
+   "id": "1v0odol",
+   "seriesId": "qalam--khutbah",
+   "programId": "qalam",
+   "title": "Lessons from the Milwaukee tragedy",
+   "rawTitle": "Khutbah: Lessons from the Milwaukee tragedy",
+   "publishedAt": "2026-12-21T22:12:07.000Z",
+   "durationSec": 1543,
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/khutbah_12_18_26.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/khutbah-lessons-from-the-milwaukee-tragedy/",
+   "classifiedBy": "rule",
+   "kind": "audio"
+  },
+  {
    "id": "2emo85",
    "seriesId": "qalam--prophetic-ramadan",
    "programId": "qalam",
@@ -9182,42 +9230,6 @@
    "kind": "audio"
   },
   {
-   "id": "1ga7qnu",
-   "seriesId": "qalam--refuge-surah-khaf",
-   "programId": "qalam",
-   "number": 10,
-   "title": "Episode 10",
-   "rawTitle": "Refuge – Surah Al Khaf : EP 10",
-   "publishedAt": "2025-09-01T16:45:37.000Z",
-   "durationSec": 2980,
-   "speakerIds": [
-    "mikaeel-smith"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/Refuge_10.mp3",
-   "link": "https://www.qalaminstitute.org/2025/09/refuge-surah-al-khaf-ep-10/",
-   "classifiedBy": "rule",
-   "key": "qalam|refuge surah khaf|10",
-   "kind": "audio"
-  },
-  {
-   "id": "1fq8j9w",
-   "seriesId": "qalam--refuge-surah-khaf",
-   "programId": "qalam",
-   "number": 11,
-   "title": "Episode 11",
-   "rawTitle": "Refuge – Surah Al Khaf : EP 11",
-   "publishedAt": "2025-09-01T17:00:53.000Z",
-   "durationSec": 2682,
-   "speakerIds": [
-    "mikaeel-smith"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/Refuge_11.mp3",
-   "link": "https://www.qalaminstitute.org/2025/09/refuge-surah-al-khaf-ep-11/",
-   "classifiedBy": "rule",
-   "key": "qalam|refuge surah khaf|11",
-   "kind": "audio"
-  },
-  {
    "id": "1fq5drx",
    "seriesId": "qalam--refuge-surah-khaf",
    "programId": "qalam",
@@ -9251,24 +9263,6 @@
    "link": "https://www.qalaminstitute.org/2025/09/refuge-surah-al-khaf-ep-13/",
    "classifiedBy": "rule",
    "key": "qalam|refuge surah khaf|13",
-   "kind": "audio"
-  },
-  {
-   "id": "1cycic6",
-   "seriesId": "qalam--stories-of-the-companions",
-   "programId": "qalam",
-   "number": 70,
-   "title": "Umm Sulaim RA",
-   "rawTitle": "Stories of the Companions: EP 70 – Umm Sulaim RA",
-   "publishedAt": "2025-09-02T13:56:27.000Z",
-   "durationSec": 3227,
-   "speakerIds": [
-    "hussain-kamani"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/sotc-70.mp3",
-   "link": "https://www.qalaminstitute.org/2025/09/stories-of-the-companions-ep-70-umm-sulaim-ra/",
-   "classifiedBy": "rule",
-   "key": "qalam|stories of the companions|70",
    "kind": "audio"
   },
   {
@@ -9403,6 +9397,22 @@
    ],
    "audioUrl": "https://media.blubrry.com/qalam_institute/media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/ashura2026.mp3",
    "link": "https://www.qalaminstitute.org/2026/06/ashura-lessons-of-faith-in-times-of-trial/",
+   "classifiedBy": "fallback",
+   "kind": "audio"
+  },
+  {
+   "id": "1vknl2j",
+   "seriesId": "qalam--talks-khutbahs-2026",
+   "programId": "qalam",
+   "title": "Divine Ethics – Tafsir of Surah Hujarat",
+   "rawTitle": "Divine Ethics – Tafsir of Surah Hujarat",
+   "publishedAt": "2026-12-24T20:13:10.000Z",
+   "durationSec": 7274,
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/divine_ethics_1.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/divine-ethics-tafsir-of-surah-hujarat/",
    "classifiedBy": "fallback",
    "kind": "audio"
   },
@@ -10572,6 +10582,24 @@
    "kind": "audio"
   },
   {
+   "id": "1ugp6an",
+   "seriesId": "qalam--the-names",
+   "programId": "qalam",
+   "number": 53,
+   "title": "Al Musta’an",
+   "rawTitle": "The Names : EP 53 – Al Musta’an",
+   "publishedAt": "2026-12-21T21:34:04.000Z",
+   "durationSec": 3216,
+   "speakerIds": [
+    "mikaeel-smith"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/The_names_53.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/the-names-ep-53-al-mustaan/",
+   "classifiedBy": "rule",
+   "key": "qalam|the names|53",
+   "kind": "audio"
+  },
+  {
    "id": "1267gia",
    "seriesId": "qalam--the-remedy",
    "programId": "qalam",
@@ -11263,24 +11291,6 @@
    "link": "https://www.qalaminstitute.org/2025/12/the-tafsir-podcast-ep63-surah-al-baqarah-ayah-219/",
    "classifiedBy": "rule",
    "key": "qalam|the tafsir podcast|63",
-   "kind": "audio"
-  },
-  {
-   "id": "1f6chdx",
-   "seriesId": "qalam--the-tafsir-podcast",
-   "programId": "qalam",
-   "number": 82,
-   "title": "Surah Al-Baqarah (Ayah 196)",
-   "rawTitle": "The Tafsīr Podcast: EP82 – Surah Al-Baqarah (Ayah 196)",
-   "publishedAt": "2025-08-29T13:36:22.000Z",
-   "durationSec": 2757,
-   "speakerIds": [
-    "abdulnasir-jangda"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/baqarah_82.mp3",
-   "link": "https://www.qalaminstitute.org/2025/08/the-tafsir-podcast-ep82-surah-al-baqarah-ayah-196/",
-   "classifiedBy": "rule",
-   "key": "qalam|the tafsir podcast|82",
    "kind": "audio"
   },
   {
@@ -12109,6 +12119,24 @@
    "link": "https://www.qalaminstitute.org/2026/12/the-tafsir-podcast-ep-132-surah-al-baqarah-ayah-268/",
    "classifiedBy": "rule",
    "key": "qalam|the tafsir podcast|132",
+   "kind": "audio"
+  },
+  {
+   "id": "1twpywp",
+   "seriesId": "qalam--the-tafsir-podcast",
+   "programId": "qalam",
+   "number": 133,
+   "title": "Surah Al-Baqarah (Ayah 269)",
+   "rawTitle": "The Tafsīr Podcast: EP 133 – Surah Al-Baqarah (Ayah 269)",
+   "publishedAt": "2026-12-21T21:18:03.000Z",
+   "durationSec": 1878,
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/baqarah_133.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/the-tafsir-podcast-ep-133-surah-al-baqarah-ayah-269/",
+   "classifiedBy": "rule",
+   "key": "qalam|the tafsir podcast|133",
    "kind": "audio"
   },
   {
