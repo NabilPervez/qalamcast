@@ -1,6 +1,6 @@
 {
- "version": "17juo1q",
- "generatedAt": "2026-12-27T17:22:54.137Z",
+ "version": "u04jiv",
+ "generatedAt": "2026-12-28T21:29:16.610Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -113,6 +113,20 @@
  ],
  "series": [
   {
+   "id": "qalam--the-tafsir-podcast",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "The Tafsīr Podcast",
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-09-08T18:59:58.000Z",
+   "lastDate": "2026-12-28T15:50:42.000Z",
+   "episodeCount": 50,
+   "hue": 273
+  },
+  {
    "id": "qalam--exploring-the-qur-an",
    "programId": "qalam",
    "channel": "qalam",
@@ -178,20 +192,6 @@
    "lastDate": "2026-12-21T21:34:04.000Z",
    "episodeCount": 51,
    "hue": 189
-  },
-  {
-   "id": "qalam--the-tafsir-podcast",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "The Tafsīr Podcast",
-   "speakerIds": [
-    "abdulnasir-jangda"
-   ],
-   "status": "ongoing",
-   "firstDate": "2025-09-08T18:59:58.000Z",
-   "lastDate": "2026-12-21T21:18:03.000Z",
-   "episodeCount": 49,
-   "hue": 273
   },
   {
    "id": "soul-food--standalone",
@@ -688,9 +688,9 @@
     "hussain-kamani"
    ],
    "status": "complete",
-   "firstDate": "2025-09-02T14:07:42.000Z",
+   "firstDate": "2025-09-08T20:07:06.000Z",
    "lastDate": "2025-09-22T22:00:43.000Z",
-   "episodeCount": 4,
+   "episodeCount": 3,
    "hue": 190
   },
   {
@@ -9266,24 +9266,6 @@
    "kind": "audio"
   },
   {
-   "id": "1e27rm3",
-   "seriesId": "qalam--stories-of-the-companions",
-   "programId": "qalam",
-   "number": 71,
-   "title": "Abu Sufyan RA",
-   "rawTitle": "Stories of the Companions: EP 71 – Abu Sufyan RA",
-   "publishedAt": "2025-09-02T14:07:42.000Z",
-   "durationSec": 2920,
-   "speakerIds": [
-    "hussain-kamani"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/sotc-71.mp3",
-   "link": "https://www.qalaminstitute.org/2025/09/stories-of-the-companions-ep-71-abu-sufyan-ra/",
-   "classifiedBy": "rule",
-   "key": "qalam|stories of the companions|71",
-   "kind": "audio"
-  },
-  {
    "id": "1buay2b",
    "seriesId": "qalam--stories-of-the-companions",
    "programId": "qalam",
@@ -12137,6 +12119,24 @@
    "link": "https://www.qalaminstitute.org/2026/12/the-tafsir-podcast-ep-133-surah-al-baqarah-ayah-269/",
    "classifiedBy": "rule",
    "key": "qalam|the tafsir podcast|133",
+   "kind": "audio"
+  },
+  {
+   "id": "1ywfnw8",
+   "seriesId": "qalam--the-tafsir-podcast",
+   "programId": "qalam",
+   "number": 134,
+   "title": "Surah Al-Baqarah (Ayah 270 – 271)",
+   "rawTitle": "The Tafsīr Podcast: EP 134 – Surah Al-Baqarah (Ayah 270 – 271)",
+   "publishedAt": "2026-12-28T15:50:42.000Z",
+   "durationSec": 3045,
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/baqarah_134.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/the-tafsir-podcast-ep-134-surah-al-baqarah-ayah-270-271/",
+   "classifiedBy": "rule",
+   "key": "qalam|the tafsir podcast|134",
    "kind": "audio"
   },
   {
