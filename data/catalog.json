@@ -1,6 +1,6 @@
 {
- "version": "u04jiv",
- "generatedAt": "2026-12-28T21:29:16.610Z",
+ "version": "bzq61y",
+ "generatedAt": "2026-12-30T03:46:38.323Z",
  "speakers": [
   {
    "id": "adam-anwar",
@@ -113,20 +113,6 @@
  ],
  "series": [
   {
-   "id": "qalam--the-tafsir-podcast",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "The Tafsīr Podcast",
-   "speakerIds": [
-    "abdulnasir-jangda"
-   ],
-   "status": "ongoing",
-   "firstDate": "2025-09-08T18:59:58.000Z",
-   "lastDate": "2026-12-28T15:50:42.000Z",
-   "episodeCount": 50,
-   "hue": 273
-  },
-  {
    "id": "qalam--exploring-the-qur-an",
    "programId": "qalam",
    "channel": "qalam",
@@ -136,9 +122,37 @@
    ],
    "status": "ongoing",
    "firstDate": "2026-12-24T20:24:57.000Z",
-   "lastDate": "2026-12-24T20:32:29.000Z",
-   "episodeCount": 2,
+   "lastDate": "2026-12-28T21:48:10.000Z",
+   "episodeCount": 3,
    "hue": 8
+  },
+  {
+   "id": "qalam--the-names",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "The Names",
+   "speakerIds": [
+    "mikaeel-smith"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-09-29T13:31:38.000Z",
+   "lastDate": "2026-12-28T21:39:17.000Z",
+   "episodeCount": 52,
+   "hue": 189
+  },
+  {
+   "id": "qalam--the-tafsir-podcast",
+   "programId": "qalam",
+   "channel": "qalam",
+   "title": "The Tafsīr Podcast",
+   "speakerIds": [
+    "abdulnasir-jangda"
+   ],
+   "status": "ongoing",
+   "firstDate": "2025-09-15T11:30:25.000Z",
+   "lastDate": "2026-12-28T15:50:42.000Z",
+   "episodeCount": 49,
+   "hue": 273
   },
   {
    "id": "qalam--talks-khutbahs-2026",
@@ -174,24 +188,10 @@
     "ameen-almallah"
    ],
    "status": "ongoing",
-   "firstDate": "2025-09-02T14:23:19.000Z",
+   "firstDate": "2025-09-15T12:42:22.000Z",
    "lastDate": "2026-12-21T22:12:07.000Z",
-   "episodeCount": 60,
+   "episodeCount": 59,
    "hue": 242
-  },
-  {
-   "id": "qalam--the-names",
-   "programId": "qalam",
-   "channel": "qalam",
-   "title": "The Names",
-   "speakerIds": [
-    "mikaeel-smith"
-   ],
-   "status": "ongoing",
-   "firstDate": "2025-09-29T13:31:38.000Z",
-   "lastDate": "2026-12-21T21:34:04.000Z",
-   "episodeCount": 51,
-   "hue": 189
   },
   {
    "id": "soul-food--standalone",
@@ -258,7 +258,7 @@
    "speakerIds": [
     "abdelrahman-murphy"
    ],
-   "status": "ongoing",
+   "status": "complete",
    "firstDate": "2026-07-15T01:06:11.000Z",
    "lastDate": "2026-12-09T01:53:00.000Z",
    "episodeCount": 19,
@@ -7209,6 +7209,24 @@
    "kind": "audio"
   },
   {
+   "id": "22qgd9",
+   "seriesId": "qalam--exploring-the-qur-an",
+   "programId": "qalam",
+   "number": 3,
+   "title": "EP 3",
+   "rawTitle": "Exploring the Qur’an – EP 3",
+   "publishedAt": "2026-12-28T21:48:10.000Z",
+   "durationSec": 2726,
+   "speakerIds": [
+    "fatima-lette"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/exploring_3.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/exploring-the-quran-ep-3/",
+   "classifiedBy": "rule",
+   "key": "qalam|exploring the qur an|3",
+   "kind": "audio"
+  },
+  {
    "id": "zoc3we",
    "seriesId": "qalam--from-gaza-to-our-homes",
    "programId": "qalam",
@@ -7641,22 +7659,6 @@
    "link": "https://www.qalaminstitute.org/2026/01/isra-wal-miraj-part-3-the-gifts-of-isra-wal-miraj/",
    "classifiedBy": "rule",
    "key": "qalam|isra wal miraj|3",
-   "kind": "audio"
-  },
-  {
-   "id": "1em6z01",
-   "seriesId": "qalam--khutbah",
-   "programId": "qalam",
-   "title": "Staying strong on the path",
-   "rawTitle": "Khutbah: Staying strong on the path",
-   "publishedAt": "2025-09-02T14:23:19.000Z",
-   "durationSec": 1631,
-   "speakerIds": [
-    "abdulnasir-jangda"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/khutbah_8_29_25.mp3",
-   "link": "https://www.qalaminstitute.org/2025/09/khutbah-staying-strong-on-the-path/",
-   "classifiedBy": "rule",
    "kind": "audio"
   },
   {
@@ -10582,6 +10584,24 @@
    "kind": "audio"
   },
   {
+   "id": "1ycggia",
+   "seriesId": "qalam--the-names",
+   "programId": "qalam",
+   "number": 54,
+   "title": "Al-Matin & Al-Hafiz",
+   "rawTitle": "The Names : EP 54 – Al-Matin & Al-Hafiz",
+   "publishedAt": "2026-12-28T21:39:17.000Z",
+   "durationSec": 3507,
+   "speakerIds": [
+    "mikaeel-smith"
+   ],
+   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/The_names_54.mp3",
+   "link": "https://www.qalaminstitute.org/2026/12/the-names-ep-54-al-matin-al-hafiz/",
+   "classifiedBy": "rule",
+   "key": "qalam|the names|54",
+   "kind": "audio"
+  },
+  {
    "id": "1267gia",
    "seriesId": "qalam--the-remedy",
    "programId": "qalam",
@@ -11273,24 +11293,6 @@
    "link": "https://www.qalaminstitute.org/2025/12/the-tafsir-podcast-ep63-surah-al-baqarah-ayah-219/",
    "classifiedBy": "rule",
    "key": "qalam|the tafsir podcast|63",
-   "kind": "audio"
-  },
-  {
-   "id": "1f666dz",
-   "seriesId": "qalam--the-tafsir-podcast",
-   "programId": "qalam",
-   "number": 83,
-   "title": "Surah Al-Baqarah (Ayah 198-199)",
-   "rawTitle": "The Tafsīr Podcast: EP83 – Surah Al-Baqarah (Ayah 198-199)",
-   "publishedAt": "2025-09-08T18:59:58.000Z",
-   "durationSec": 3028,
-   "speakerIds": [
-    "abdulnasir-jangda"
-   ],
-   "audioUrl": "https://media.blubrry.com/qalam_institute/ins.blubrry.com/qalam_institute/baqarah_84.mp3",
-   "link": "https://www.qalaminstitute.org/2025/09/the-tafsir-podcast-ep83-surah-al-baqarah-ayah-198-199/",
-   "classifiedBy": "rule",
-   "key": "qalam|the tafsir podcast|83",
    "kind": "audio"
   },
   {
